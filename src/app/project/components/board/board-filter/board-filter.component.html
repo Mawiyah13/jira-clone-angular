@@ -160,6 +160,16 @@
         <j-button className="btn-empty" (click)="redo()">Redo</j-button>
       }
 
+      <select
+        aria-label="Color theme"
+        class="min-h-[34px] px-2.5 py-1 rounded border border-borderLight bg-white text-xs font-medium text-textDark"
+        [ngModel]="theme"
+        (ngModelChange)="setTheme($event)">
+        <option value="light">Theme: Light</option>
+        <option value="dark">Theme: Dark</option>
+        <option value="system">Theme: System</option>
+      </select>
+
       <j-button className="btn-secondary" (click)="openCommandPalette()">
         ⌘K
       </j-button>

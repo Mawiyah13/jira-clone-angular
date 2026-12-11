@@ -7,6 +7,8 @@ import { filter } from 'rxjs/operators';
 import { ProjectOverlayService } from './services/project-overlay.service';
 import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
 import { UrlSyncService } from './services/url-sync.service';
+import { BoardPrefsService } from './services/board-prefs.service';
+import { ThemePreference } from './services/local-storage-persistence.service';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { LoginPayload } from '@trungk18/project/auth/loginPayload';
 import { SideBarLinks } from '@trungk18/project/config/sidebar';
@@ -55,7 +57,8 @@ export class ProjectComponent implements OnInit, OnDestroy {
     @Optional() private _overlay?: ProjectOverlayService,
     @Optional() private _router?: Router,
     @Optional() private _shortcuts?: KeyboardShortcutsService,
-    @Optional() private _urlSync?: UrlSyncService
+    @Optional() private _urlSync?: UrlSyncService,
+    @Optional() public prefs?: BoardPrefsService
   ) {
     this.expanded = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
   }
@@ -147,6 +150,10 @@ export class ProjectComponent implements OnInit, OnDestroy {
   openCreateIssueModal(): void {
     this.closeMobileDrawer(false);
     void this._overlay?.openCreateIssueModal();
+  }
+
+  setTheme(theme: ThemePreference): void {
+    this.prefs?.setTheme(theme);
   }
 
   private _setBodyScrollLock(locked: boolean): void {

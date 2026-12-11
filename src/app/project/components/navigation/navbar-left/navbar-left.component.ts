@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit, Optional } from '@angular/c
 import { AsyncPipe } from '@angular/common';
 import { AuthQuery } from '@trungk18/project/auth/auth.query';
 import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
+import { BoardPrefsService } from '@trungk18/project/services/board-prefs.service';
+import { ThemePreference } from '@trungk18/project/services/local-storage-persistence.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
 import { NzPopoverDirective } from 'ng-zorro-antd/popover';
 import { AvatarComponent } from '../../../../jira-control/avatar/avatar.component';
@@ -20,7 +22,8 @@ export class NavbarLeftComponent implements OnInit {
 
   constructor(
     public authQuery: AuthQuery,
-    @Optional() private _overlay?: ProjectOverlayService
+    @Optional() private _overlay?: ProjectOverlayService,
+    @Optional() public prefs?: BoardPrefsService
   ) {}
 
   ngOnInit(): void {
@@ -46,6 +49,20 @@ export class NavbarLeftComponent implements OnInit {
 
   openShortcutsModal(): void {
     void this._overlay?.openShortcutsModal();
+  }
+
+  cycleTheme(): void {
+    this.prefs?.cycleTheme();
+  }
+
+  themeIcon(theme?: ThemePreference | null): string {
+    if (theme === 'dark') {
+      return '🌙';
+    }
+    if (theme === 'system') {
+      return '◐';
+    }
+    return '☀';
   }
 
   openCreateIssueModal(): void {

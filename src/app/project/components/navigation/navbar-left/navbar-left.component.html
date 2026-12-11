@@ -84,6 +84,21 @@
       </button>
     </div>
     <div class="flex-auto"></div>
+    @if (prefs) {
+      <div class="item">
+        <button type="button"
+          (click)="cycleTheme()"
+          [attr.aria-label]="'Theme: ' + (prefs.theme$ | async) + ' (click to switch)'"
+          nz-tooltip
+          [nzTooltipTitle]="'Theme: ' + (prefs.theme$ | async)"
+          nzTooltipPlacement="right"
+          class="itemIcon">
+          <span class="text-base text-white leading-none" aria-hidden="true">
+            {{ themeIcon(prefs.theme$ | async) }}
+          </span>
+        </button>
+      </div>
+    }
     @if (authQuery.user$ | async; as user) {
       <div class="item">
         <div nz-tooltip

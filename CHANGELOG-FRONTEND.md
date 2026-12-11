@@ -146,3 +146,30 @@ All notable frontend improvements are documented here per phase. No backend code
   - Playwright feature check: quick-add + `localStorage` reload persistence, Undo toast recovery, `Ctrl+K` command palette & `?` shortcuts modal, URL query param `q` sync across reload, `/project/issue/999999` 404 rendering, swimlanes grouping, `overflowX: false` at `375px`, `768px`, and `1440px`, 0 page errors.
 - **Known issues**:
   - Dark mode theme tokens and Storybook component stories will be completed in Phase 5.
+
+---
+
+## Phase 5 — Visual Design System (2026-12-11)
+
+- **What changed**:
+  - Created CSS custom property design tokens (`src/styles/_tokens.scss`) for colors, surfaces, text, borders, typography, spacing rhythm, border radii, shadows, and z-index layers, with `:root` (Light) and `html.theme-dark` (Dark) palettes meeting WCAG AA contrast (`>=4.5:1` text / `>=3:1` UI).
+  - Wired CSS design tokens into `tailwind.config.js` so existing Tailwind utilities (`textDarkest`, `textDark`, `textMedium`, `textLink`, `backgroundLightest`, `backgroundLight`, `backgroundMedium`, `backgroundLightPrimary`, `borderLight`, `borderLightest`) seamlessly adapt across themes.
+  - Added dark-theme surface mappings in `src/styles.scss`, `src/app/jira-control/button/button.component.scss`, `src/app/core/styles/_form.scss`, and issue detail subcomponents (`issue-description`, `issue-assignees`, `issue-comment`).
+  - Implemented **Light / Dark / System** theme switcher controls in `NavbarLeftComponent` (desktop rail), mobile off-canvas drawer (`ProjectComponent`), desktop filter bar (`BoardFilterComponent`), and Command Palette, persisted locally under `jira_clone_prefs_v1`.
+  - Added synchronous no-flash inline theme initialization `<script>` in `src/index.html` and `src/index.prod.html` to apply `theme-dark` before first paint.
+  - Added CSF3 Storybook component stories (`src/stories/story-types.ts`, `src/stories/ui-components.stories.ts`) documenting `Button`, `Avatar`, `Badge`, `Chip`, `Toast`, `BottomSheet`, `CommandPalette`, and `Dialog` with accessibility checks.
+  - Expanded Playwright axe tests (`e2e/playwright/a11y.spec.ts`) to audit Dark theme across board, issue detail modal, and settings.
+- **Files touched**:
+  - `src/styles/_tokens.scss`, `src/stories/story-types.ts`, `src/stories/ui-components.stories.ts` (new)
+  - `tailwind.config.js`, `src/styles.scss`, `src/index.html`, `src/index.prod.html`
+  - `src/app/core/styles/_form.scss`, `src/app/jira-control/button/button.component.scss`
+  - `src/app/project/components/issues/{issue-description,issue-assignees,issue-comment}/*.scss`
+  - `src/app/project/project.component.*`, `src/app/project/components/navigation/navbar-left/navbar-left.component.*`, `src/app/project/components/board/board-filter/board-filter.component.*`
+  - `e2e/playwright/a11y.spec.ts`
+- **How verified**:
+  - `npm run build` (exit 0), `npm run lint` (exit 0), `npm test` (exit 0, 19 files / 38 tests passed).
+  - `npm run a11y`: 8/8 passed with 0 serious/critical axe violations across Light and Dark themes.
+  - Playwright Dark-theme responsive check at `375px`, `768px`, `1440px`: `theme-dark` applied before paint (`no flash`), `overflowX: false` at all widths.
+- **Known issues**:
+  - `@storybook/angular` builder is not installed in `package.json` to keep dev dependencies/repo lean; CSF3 stories are included in `src/stories/` with local type shims so linting and builds stay clean.
+  - Phase 6 will add loading skeletons/global error toast with "Copy debug info", strict TypeScript audit, expanded unit & Chromium/WebKit E2E tests, and README documentation.

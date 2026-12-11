@@ -3,12 +3,12 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  color: #0052cc;
+  color: var(--text-link, #0052cc);
 
   &:hover,
   &:visited,
   &:active {
-    color: #0052cc;
+    color: var(--text-link, #0052cc);
   }
 
   &:hover {

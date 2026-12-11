@@ -74,7 +74,7 @@ $jira-bg: rgb(222, 235, 255);
 
 .btn-secondary {
   @apply text-textDark font-normal;
-  background: $secondary;
+  background: var(--surface-subtle, $secondary);
 
   &:not(:disabled) {
     &:hover {
@@ -83,13 +83,13 @@ $jira-bg: rgb(222, 235, 255);
 
     &:active {
       @apply bg-backgroundLightPrimary;
-      color: $primary;
+      color: var(--text-link, $primary);
     }
   }
 }
 
 .btn-empty {
-  background: white;
+  background: transparent;
   @apply text-textDark;
 
   &:focus-visible {

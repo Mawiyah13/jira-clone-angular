@@ -1,3 +1,5 @@
+@use './styles/tokens';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,6 +10,8 @@ body {
   min-height: 100dvh;
   width: 100%;
   overflow-x: clip;
+  background-color: var(--surface-app);
+  color: var(--text-primary);
 }
 
 .pre-bootstrapping-container {
@@ -128,8 +132,164 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid #0052cc;
+  outline: 2px solid var(--border-focus, #0052cc);
   outline-offset: 2px;
+}
+
+/* Dark theme component surface & contrast mappings */
+html.theme-dark {
+  color: var(--text-primary);
+
+  :where(h1, h2, h3, h4, h5, h6, label, p) {
+    color: var(--text-primary);
+  }
+
+  body,
+  .project-body,
+  main#content {
+    background-color: var(--surface-app);
+    color: var(--text-primary);
+  }
+
+  .bg-white {
+    background-color: var(--surface-card) !important;
+  }
+
+  .sidebar {
+    background-color: var(--surface-sidebar) !important;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .issue {
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+
+    &:hover {
+      background-color: var(--surface-hover);
+    }
+
+    &.is-grabbed,
+    &.is-selected {
+      background-color: var(--surface-accent);
+      outline-color: var(--border-focus);
+    }
+  }
+
+  .card-drag-handle,
+  .card-move-btn,
+  .wip-trigger-btn,
+  .quick-add-trigger {
+    color: var(--text-muted);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+  }
+
+  .form-input,
+  .input-container input,
+  .textarea-inline-control,
+  select,
+  .mobile-select-trigger,
+  .mobile-filter-trigger,
+  .sheet-container,
+  .sheet-option {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-default) !important;
+  }
+
+  .ant-modal-content,
+  .ant-drawer-content,
+  .ant-dropdown-menu,
+  .ant-select-dropdown,
+  .ant-select-selector,
+  .ant-popover-inner {
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-subtle) !important;
+  }
+
+  .ant-dropdown-menu-item,
+  .ant-select-item {
+    color: var(--text-primary) !important;
+
+    &:hover,
+    &.ant-select-item-option-active {
+      background-color: var(--surface-hover) !important;
+    }
+  }
+
+  .ant-select-item-option-selected {
+    background-color: var(--surface-accent) !important;
+  }
+
+  .issue-detail-header,
+  .board-column-tabs,
+  .mobile-drawer-panel {
+    background-color: var(--surface-elevated) !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .board-column-tab {
+    background-color: var(--surface-subtle);
+    color: var(--text-secondary);
+    border-color: var(--border-subtle);
+
+    &.is-active {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #ffffff;
+    }
+  }
+
+  .count-badge,
+  .tab-count {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  .filter-chip {
+    background-color: var(--surface-accent);
+    border-color: var(--border-focus);
+    color: var(--text-primary);
+  }
+
+  .filter-chip-clear {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .content-readonly .ql-editor a,
+  .ql-editor a {
+    color: var(--text-link);
+  }
+
+  .btn-secondary {
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-empty {
+    color: var(--text-secondary);
+
+    &:hover,
+    &.is-active {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+  }
+
+  .bg-blue-50 {
+    background-color: var(--surface-accent) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-focus) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

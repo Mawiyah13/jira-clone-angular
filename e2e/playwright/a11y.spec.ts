@@ -97,4 +97,34 @@ test.describe('Accessibility (WCAG 2.2 AA)', () => {
     const skipLink = page.locator('a.skip-link');
     await expect(skipLink).toBeFocused();
   });
+
+  test('Dark theme board, modal, and settings have 0 serious/critical violations', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'jira_clone_prefs_v1',
+        JSON.stringify({
+          density: 'comfortable',
+          swimlane: 'none',
+          collapsedLanes: [],
+          savedViews: [],
+          coachMarksDismissed: true,
+          theme: 'dark'
+        })
+      );
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/project/board', { waitUntil: 'networkidle' });
+    await page.waitForSelector('issue-card');
+    expect(await page.evaluate(() => document.documentElement.classList.contains('theme-dark'))).toBe(true);
+    await assertNoSeriousOrCriticalA11y(page, 'board-dark-desktop');
+
+    await page.locator('issue-card .issue').first().click();
+    await page.waitForSelector('issue-title');
+    await page.waitForTimeout(250);
+    await assertNoSeriousOrCriticalA11y(page, 'issue-detail-dark');
+
+    await page.goto('/project/settings', { waitUntil: 'networkidle' });
+    await page.waitForSelector('form.project-form');
+    await assertNoSeriousOrCriticalA11y(page, 'settings-dark');
+  });
 });

@@ -1,6 +1,6 @@
 .textarea-border {
-    color: rgb(137, 147, 164);
-    border: 1px solid rgb(223, 225, 230);
+    color: var(--text-primary, #172b4d);
+    border: 1px solid var(--border-subtle, #dfe1e6);
     cursor: text;
     user-select: none;
     padding: 12px 16px;

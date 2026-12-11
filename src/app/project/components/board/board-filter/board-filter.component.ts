@@ -9,7 +9,12 @@ import { ProjectQuery } from '@trungk18/project/state/project/project.query';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { JUser } from '@trungk18/interface/user';
 import { BoardPrefsService } from '@trungk18/project/services/board-prefs.service';
-import { BoardDensity, BoardSwimlane, SavedView } from '@trungk18/project/services/local-storage-persistence.service';
+import {
+  BoardDensity,
+  BoardSwimlane,
+  SavedView,
+  ThemePreference
+} from '@trungk18/project/services/local-storage-persistence.service';
 import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
 import { UndoToastService } from '@trungk18/project/services/undo-toast.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
@@ -47,6 +52,7 @@ export class BoardFilterComponent implements OnInit {
   users: JUser[] = [];
   density: BoardDensity = 'comfortable';
   swimlane: BoardSwimlane = 'none';
+  theme: ThemePreference = 'light';
   savedViews: SavedView[] = [];
   selectMode = false;
   isSavingView = false;
@@ -90,6 +96,7 @@ export class BoardFilterComponent implements OnInit {
     this.prefs?.prefs$.pipe(untilDestroyed(this)).subscribe((prefs) => {
       this.density = prefs.density;
       this.swimlane = prefs.swimlane;
+      this.theme = prefs.theme;
       this.savedViews = prefs.savedViews;
       this._cdr.markForCheck();
     });
@@ -139,6 +146,10 @@ export class BoardFilterComponent implements OnInit {
 
   setSwimlane(lane: BoardSwimlane): void {
     this.prefs?.setSwimlane(lane);
+  }
+
+  setTheme(theme: ThemePreference): void {
+    this.prefs?.setTheme(theme);
   }
 
   toggleSelectMode(): void {

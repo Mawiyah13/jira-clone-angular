@@ -44,7 +44,20 @@
   <link rel="image_src" href="assets/favicon.png" type="image/png">
   <link rel="shortcut icon" href="assets/favicon.png" type="image/png">
   <link rel="icon" href="assets/favicon.png" type="image/png">
-  
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('jira_clone_prefs_v1');
+        var theme = raw ? (JSON.parse(raw).theme || 'light') : 'light';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = theme === 'dark' || (theme === 'system' && prefersDark);
+        if (dark) {
+          document.documentElement.classList.add('theme-dark');
+        }
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root>

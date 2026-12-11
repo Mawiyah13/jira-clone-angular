@@ -6,7 +6,7 @@ form {
     padding-bottom: 0.5rem;
     font-weight: 500;
     font-size: 0.8125rem;
-    color: #5e6c84;
+    color: var(--text-muted, #5e6c84);
     display: block;
   }
 
@@ -15,19 +15,19 @@ form {
     width: 100%;
     padding: 0.325rem 0.75rem;
     border-radius: 3px;
-    border: 1px solid #ddd;
-    color: #172b4d;
+    border: 1px solid var(--border-default, #ddd);
+    color: var(--text-primary, #172b4d);
     transition: background 0.1s;
     font-size: 15px;
 
     &:hover {
-      background: #ebecf0;
+      background: var(--surface-hover, #ebecf0);
     }
 
     &:focus {
-      background: #fff;
-      border: 1px solid $blue-border;
-      box-shadow: 0 0 0 1px $blue-border;
+      background: var(--surface-card, #fff);
+      border: 1px solid var(--border-focus, $blue-border);
+      box-shadow: 0 0 0 1px var(--border-focus, $blue-border);
       outline: none;
     }
 
