@@ -27,17 +27,25 @@ export class NavbarLeftComponent implements OnInit {
     this.items = [
       new NavItem(
         'search',
-        'Search issues',
+        'Search issues (/)',
         this.openSearchDrawler.bind(this),
         () => void this._overlay?.preloadSearchDrawer()
       ),
       new NavItem(
         'plus',
-        'Create issue',
+        'Create issue (C)',
         this.openCreateIssueModal.bind(this),
         () => void this._overlay?.preloadCreateModal()
       )
     ];
+  }
+
+  openCommandPalette(): void {
+    void this._overlay?.openCommandPalette();
+  }
+
+  openShortcutsModal(): void {
+    void this._overlay?.openShortcutsModal();
   }
 
   openCreateIssueModal(): void {

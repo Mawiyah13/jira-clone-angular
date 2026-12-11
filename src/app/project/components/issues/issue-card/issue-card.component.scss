@@ -1,6 +1,8 @@
 :host {
   @apply flex;
   flex-grow: 1;
+  min-width: 0;
+  width: 100%;
   margin-bottom: 6px;
 }
 
@@ -8,17 +10,37 @@
   touch-action: pan-y pan-x;
   @apply flex;
   flex-grow: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .issue {
-  @apply flex flex-col rounded-sm bg-white transition-all duration-100 select-none cursor-pointer;
+  @apply flex flex-col rounded-sm bg-white transition-all duration-150 select-none cursor-pointer;
   flex-grow: 1;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
   padding: 10px 12px;
-  box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 2px 0px;
+  box-shadow: var(--shadow-card, rgba(9, 30, 66, 0.25) 0px 1px 2px 0px);
+
+  &.is-compact {
+    padding: 7px 10px;
+  }
+
+  &.is-selected {
+    background: #edf4ff;
+    outline: 2px solid #0747a6;
+    outline-offset: -2px;
+  }
+}
+
+.card-preview {
+  max-height: 24px;
 }
 
 .issue:hover {
   @apply bg-backgroundLight;
+  box-shadow: 0 3px 8px rgba(9, 30, 66, 0.16);
 }
 
 .issue.is-grabbed {

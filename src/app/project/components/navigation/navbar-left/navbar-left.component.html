@@ -61,6 +61,28 @@
         </button>
       </div>
     }
+    <div class="item">
+      <button type="button"
+        (click)="openCommandPalette()"
+        aria-label="Command palette (Ctrl+K)"
+        nz-tooltip
+        nzTooltipTitle="Command palette (Ctrl+K)"
+        nzTooltipPlacement="right"
+        class="itemIcon">
+        <span class="text-lg font-mono text-white leading-none" aria-hidden="true">⌘</span>
+      </button>
+    </div>
+    <div class="item">
+      <button type="button"
+        (click)="openShortcutsModal()"
+        aria-label="Keyboard shortcuts (?)"
+        nz-tooltip
+        nzTooltipTitle="Keyboard shortcuts (?)"
+        nzTooltipPlacement="right"
+        class="itemIcon">
+        <span class="text-base font-bold text-white leading-none" aria-hidden="true">?</span>
+      </button>
+    </div>
     <div class="flex-auto"></div>
     @if (authQuery.user$ | async; as user) {
       <div class="item">

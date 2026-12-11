@@ -1,19 +1,83 @@
-<section class="status-list" [attr.aria-label]="IssueStatusDisplay[status] + ' column, ' + issuesCount + ' issues'">
-  <h2 class="px-3 pb-4 pt-3 uppercase text-textMedium text-13 font-semibold truncate m-0">
-    {{ IssueStatusDisplay[status] }}
-    <span class="lowercase text-13 font-normal ml-1">{{ issuesCount }}</span>
-  </h2>
+<section
+  class="status-list"
+  [class.is-wip-exceeded]="isWipExceeded"
+  [attr.aria-label]="IssueStatusDisplay[status] + ' column, ' + issuesCount + ' issues' + (isWipExceeded ? ', WIP limit exceeded' : '')">
+  <div class="column-header flex items-center justify-between gap-2 px-3 pb-3 pt-3">
+    <h2 class="uppercase text-textMedium text-13 font-semibold truncate m-0 flex items-center gap-1.5">
+      <span class="truncate">{{ IssueStatusDisplay[status] }}</span>
+      <span
+        class="count-badge"
+        [class.is-warning]="isWipExceeded">
+        {{ issuesCount }}@if (wipLimit) {/{{ wipLimit }}}
+      </span>
+    </h2>
+    <button
+      type="button"
+      class="wip-trigger-btn"
+      [attr.aria-label]="'Set WIP limit for ' + IssueStatusDisplay[status]"
+      title="Set WIP limit"
+      (click)="toggleWipEditor()">
+      @if (isWipExceeded) {
+        <span>WIP exceeded</span>
+      } @else if (wipLimit) {
+        <span>Max {{ wipLimit }}</span>
+      } @else {
+        <span>WIP</span>
+      }
+    </button>
+  </div>
+
+  @if (isEditingWip) {
+    <form class="mx-2 mb-2 p-2 rounded bg-white border border-borderLight flex items-center gap-1.5" (ngSubmit)="saveWipLimit()">
+      <label [for]="'wip-' + status" class="sr-only">Max WIP limit for {{ IssueStatusDisplay[status] }}</label>
+      <input
+        [id]="'wip-' + status"
+        type="number"
+        min="0"
+        max="99"
+        placeholder="No limit"
+        class="w-20 px-2 py-1 text-sm border border-borderLight rounded"
+        [(ngModel)]="wipInputVal"
+        [ngModelOptions]="{ standalone: true }" />
+      <button type="submit" class="px-2 py-1 text-xs font-semibold rounded bg-primary text-white border-0 cursor-pointer">
+        Save
+      </button>
+      <button type="button" class="px-2 py-1 text-xs rounded bg-backgroundLight text-textDark border-0 cursor-pointer" (click)="isEditingWip = false">
+        Cancel
+      </button>
+    </form>
+  }
+
   <div
-    class="h-full px-2"
+    class="h-full px-2 flex-1"
     role="list"
     [attr.aria-label]="IssueStatusDisplay[status] + ' issues'"
     cdkDropList
     [cdkDropListData]="issues"
     [id]="status"
     (cdkDropListDropped)="drop($event)">
+    @if (!issues.length) {
+      <div class="empty-column-state">
+        @if (hasActiveFilters) {
+          <p class="m-0 text-xs text-textMedium mb-2">No matching issues in {{ IssueStatusDisplay[status] }}.</p>
+          <button
+            type="button"
+            class="text-xs font-semibold text-textLink underline bg-transparent border-0 cursor-pointer"
+            (click)="clearFilters()">
+            Clear filters
+          </button>
+        } @else {
+          <p class="m-0 text-xs text-textMedium mb-1">No issues yet</p>
+        }
+      </div>
+    }
     @for (issue of issues; track issue.id) {
       <issue-card
         [issue]="issue"
+        [density]="density"
+        [selectMode]="selectMode"
+        [isSelected]="isSelected(issue.id)"
+        [columnIssueIds]="issueIds"
         [isGrabbed]="issue.id === grabbedIssueId"
         (keyboardGrab)="keyboardGrab.emit($event)"
         (keyboardDrop)="keyboardDrop.emit($event)"
@@ -23,6 +87,45 @@
         [cdkDragData]="issue"
         [cdkDragStartDelay]="{ touch: 250, mouse: 0 }">
       </issue-card>
+    }
+  </div>
+
+  <!-- Inline quick-add (+ Add issue) -->
+  <div class="px-2 pt-2">
+    @if (isQuickAddOpen) {
+      <form class="p-2 rounded bg-white border border-primary shadow-sm" (ngSubmit)="submitQuickAdd()">
+        <label [for]="'quick-add-' + status" class="sr-only">Quick add issue title in {{ IssueStatusDisplay[status] }}</label>
+        <input
+          #quickAddInput
+          [id]="'quick-add-' + status"
+          type="text"
+          class="w-full px-2 py-1.5 text-sm border border-borderLight rounded mb-2"
+          placeholder="What needs to be done? (Enter to add)"
+          [(ngModel)]="quickAddTitle"
+          [ngModelOptions]="{ standalone: true }"
+          (keydown.escape)="closeQuickAdd()" />
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="submit"
+            [disabled]="!quickAddTitle.trim()"
+            class="px-3 py-1.5 text-xs font-semibold rounded bg-primary text-white border-0 cursor-pointer disabled:opacity-50">
+            Add
+          </button>
+          <button
+            type="button"
+            class="px-2 py-1.5 text-xs rounded bg-transparent text-textMedium hover:bg-backgroundLight border-0 cursor-pointer"
+            (click)="closeQuickAdd()">
+            Esc to cancel
+          </button>
+        </div>
+      </form>
+    } @else {
+      <button
+        type="button"
+        class="quick-add-trigger"
+        (click)="openQuickAdd()">
+        <span>+ Add issue</span>
+      </button>
     }
   </div>
 </section>

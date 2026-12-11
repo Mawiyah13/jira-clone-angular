@@ -25,6 +25,13 @@
       <button
         type="button"
         class="topbar-icon-btn"
+        aria-label="Open command palette"
+        (click)="openCommandPalette()">
+        <span class="text-base font-mono leading-none" aria-hidden="true">⌘</span>
+      </button>
+      <button
+        type="button"
+        class="topbar-icon-btn"
         aria-label="Search issues"
         (click)="openSearchDrawer()">
         <i nz-icon nzType="search" nzTheme="outline" class="text-lg" aria-hidden="true"></i>
@@ -128,4 +135,5 @@
     </main>
   </div>
 </div>
+<undo-toast></undo-toast>
 <svg-definitions></svg-definitions>

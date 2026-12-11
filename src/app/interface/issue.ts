@@ -37,6 +37,19 @@ export const IssuePriorityColors = {
   [IssuePriority.LOW]: '#2D8738',
   [IssuePriority.LOWEST]: '#57A55A'
 };
+export interface IssueLabel {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface IssueActivityItem {
+  id: string;
+  timestamp: string;
+  summary: string;
+  field?: string;
+}
+
 export interface JIssue {
   id: string;
   title: string;
@@ -54,5 +67,9 @@ export interface JIssue {
   userIds: string[];
   comments: JComment[];
   projectId: string;
+  rank?: string;
+  dueDate?: string | null;
+  labels?: IssueLabel[];
+  activity?: IssueActivityItem[];
 }
 

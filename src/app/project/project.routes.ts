@@ -8,6 +8,7 @@ import { ProjectComponent } from './project.component';
 import { BoardComponent } from './pages/board/board.component';
 import { ProjectConst } from './config/const';
 import { ProjectOverlayService } from './services/project-overlay.service';
+import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
 
 export const PROJECT_ROUTES: Routes = [
   {
@@ -15,6 +16,7 @@ export const PROJECT_ROUTES: Routes = [
     component: ProjectComponent,
     providers: [
       ProjectOverlayService,
+      KeyboardShortcutsService,
       provideNzIconsPatch(NZ_JIRA_ICONS),
       importProvidersFrom(
         NzDrawerModule,
@@ -42,6 +44,11 @@ export const PROJECT_ROUTES: Routes = [
         path: '',
         redirectTo: 'board',
         pathMatch: 'full'
+      },
+      {
+        path: '**',
+        loadComponent: () =>
+          import('./components/not-found/not-found.component').then((m) => m.NotFoundComponent)
       }
     ]
   }

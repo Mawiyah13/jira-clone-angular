@@ -25,6 +25,7 @@
             placeholder="Add a comment"
             [rows]="2"
             cdkTextareaAutosize
+            (keydown)="onCommentKeydown($event)"
             (click)="setCommentEdit(true)">
           </textarea>
           @if (!isEditing) {

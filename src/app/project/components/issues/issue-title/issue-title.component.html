@@ -1,8 +1,10 @@
 <textarea
+  #titleInput
   class="textarea-inline-control"
   aria-label="Issue title"
   cdkTextareaAutosize
   [formControl]="titleControl"
   [rows]="1"
+  (keydown)="onKeydown($event)"
   (blur)="onBlur()">
 </textarea>

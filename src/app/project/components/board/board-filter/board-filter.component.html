@@ -1,7 +1,7 @@
 <!-- Mobile filter bar (<640px) -->
 <div class="sm:hidden mt-4 flex flex-col gap-2">
   <div class="flex items-center gap-2">
-    <form class="flex-1 min-w-0" (submit)="$event.preventDefault()">
+    <form class="flex-1 min-w-0 mobile-board-search" (submit)="$event.preventDefault()">
       <j-input
         aria-label="Filter issues by title"
         icon="search"
@@ -9,6 +9,15 @@
         [control]="searchControl">
       </j-input>
     </form>
+    <button
+      type="button"
+      class="mobile-filter-trigger"
+      [class.has-filters]="selectMode"
+      [attr.aria-pressed]="selectMode"
+      aria-label="Toggle multi-select mode"
+      (click)="toggleSelectMode()">
+      <span class="text-sm font-medium">{{ selectMode ? 'Selecting' : 'Select' }}</span>
+    </button>
     <button
       type="button"
       class="mobile-filter-trigger"
@@ -67,59 +76,144 @@
 </div>
 
 <!-- Tablet & Desktop filter bar (>=640px) -->
-<div class="hidden sm:flex flex-wrap items-center gap-y-2 gap-x-2 mt-5">
-  <form class="w-44 mr-2" (submit)="$event.preventDefault()">
-    <j-input
-      aria-label="Filter issues by title"
-      icon="search"
-      placeholder="Search board..."
-      [control]="searchControl">
-    </j-input>
-  </form>
-  <div class="flex flex-row items-center mr-1" role="group" aria-label="Filter by assignee">
-    @for (user of projectQuery.users$ | async; track user.id) {
+<div class="hidden sm:flex flex-col gap-2 mt-5">
+  <div class="flex flex-wrap items-center gap-y-2 gap-x-2">
+    <form class="w-44 mr-1 board-search-input" (submit)="$event.preventDefault()">
+      <j-input
+        aria-label="Filter issues by title"
+        icon="search"
+        placeholder="Search board... (/)"
+        [control]="searchControl">
+      </j-input>
+    </form>
+    <div class="flex flex-row items-center mr-1" role="group" aria-label="Filter by assignee">
+      @for (user of projectQuery.users$ | async; track user.id) {
+        <button
+          type="button"
+          class="lift-avatar"
+          nz-tooltip
+          [nzTooltipPlacement]="'bottom'"
+          [class.is-active]="isUserSelected(user)"
+          [attr.aria-pressed]="isUserSelected(user)"
+          [attr.aria-label]="'Filter by ' + user.name"
+          [nzTooltipTitle]="user.name"
+          (click)="userChanged(user)">
+          <j-avatar
+            class="flex"
+            className="select-none shadow-outline-white"
+            [avatarUrl]="user.avatarUrl"
+            [size]="36">
+          </j-avatar>
+        </button>
+      }
+    </div>
+    <j-button
+      className="btn-empty"
+      [isActive]="filterQuery.onlyMyIssue$ | async"
+      (click)="onlyMyIssueChanged()">
+      Only My Issues
+    </j-button>
+    <j-button
+      [isActive]="filterQuery.ignoreResolve$ | async"
+      (click)="ignoreResolvedChanged()"
+      className="btn-empty">
+      Ignore Resolved
+    </j-button>
+    @if (filterQuery.any$ | async) {
+      <div class="flex items-center">
+        <div class="mr-2 w-px h-6 bg-backgroundMedium"></div>
+        <j-button [className]="'btn-secondary'" (click)="resetAll()">
+          Clear all
+        </j-button>
+      </div>
+    }
+
+    <div class="ml-auto flex flex-wrap items-center gap-1.5">
+      <select
+        aria-label="Group board into swimlanes"
+        class="min-h-[34px] px-2.5 py-1 rounded border border-borderLight bg-white text-xs font-medium text-textDark"
+        [ngModel]="swimlane"
+        (ngModelChange)="setSwimlane($event)">
+        <option value="none">Swimlanes: None</option>
+        <option value="assignee">Swimlanes: Assignee</option>
+        <option value="priority">Swimlanes: Priority</option>
+      </select>
+
+      <j-button
+        className="btn-empty"
+        [isActive]="density === 'compact'"
+        (click)="toggleDensity()">
+        {{ density === 'compact' ? 'Compact' : 'Comfortable' }}
+      </j-button>
+
+      <j-button
+        className="btn-empty"
+        [isActive]="selectMode"
+        (click)="toggleSelectMode()">
+        {{ selectMode ? 'Done Selecting' : 'Select' }}
+      </j-button>
+
+      @if (projectService && (projectService.canUndo$ | async)) {
+        <j-button className="btn-empty" (click)="undo()">Undo</j-button>
+      }
+      @if (projectService && (projectService.canRedo$ | async)) {
+        <j-button className="btn-empty" (click)="redo()">Redo</j-button>
+      }
+
+      <j-button className="btn-secondary" (click)="openCommandPalette()">
+        ⌘K
+      </j-button>
+    </div>
+  </div>
+
+  <!-- Saved views & save current filter -->
+  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+    @for (view of savedViews; track view.id) {
+      <span class="filter-chip py-1 pr-1.5">
+        <button
+          type="button"
+          class="bg-transparent border-0 text-inherit font-medium cursor-pointer p-0"
+          (click)="applySavedView(view)">
+          {{ view.name }}
+        </button>
+        <button
+          type="button"
+          class="ml-1 px-1 rounded hover:bg-blue-200 bg-transparent border-0 text-inherit cursor-pointer"
+          [attr.aria-label]="'Delete saved view ' + view.name"
+          (click)="removeSavedView(view.id, $event)">
+          ×
+        </button>
+      </span>
+    }
+
+    @if (isSavingView) {
+      <form class="inline-flex items-center gap-1" (ngSubmit)="saveCurrentView()">
+        <input
+          type="text"
+          class="px-2 py-1 text-xs border border-borderLight rounded"
+          placeholder="View name..."
+          aria-label="Saved view name"
+          [(ngModel)]="newViewName"
+          [ngModelOptions]="{ standalone: true }" />
+        <button type="submit" class="px-2 py-1 text-xs font-semibold rounded bg-primary text-white border-0 cursor-pointer">
+          Save
+        </button>
+        <button type="button" class="px-2 py-1 text-xs rounded bg-backgroundLight border-0 cursor-pointer" (click)="isSavingView = false">
+          Cancel
+        </button>
+      </form>
+    } @else {
       <button
         type="button"
-        class="lift-avatar"
-        nz-tooltip
-        [nzTooltipPlacement]="'bottom'"
-        [class.is-active]="isUserSelected(user)"
-        [attr.aria-pressed]="isUserSelected(user)"
-        [attr.aria-label]="'Filter by ' + user.name"
-        [nzTooltipTitle]="user.name"
-        (click)="userChanged(user)">
-        <j-avatar
-          class="flex"
-          className="select-none shadow-outline-white"
-          [avatarUrl]="user.avatarUrl"
-          [size]="36">
-        </j-avatar>
+        class="px-2 py-1 rounded border border-dashed border-borderLight text-textMedium hover:bg-backgroundLight bg-transparent cursor-pointer"
+        (click)="isSavingView = true">
+        + Save view
       </button>
     }
   </div>
-  <j-button
-    className="btn-empty"
-    [isActive]="filterQuery.onlyMyIssue$ | async"
-    (click)="onlyMyIssueChanged()">
-    Only My Issues
-  </j-button>
-  <j-button
-    [isActive]="filterQuery.ignoreResolve$ | async"
-    (click)="ignoreResolvedChanged()"
-    className="btn-empty">
-    Ignore Resolved
-  </j-button>
-  @if (filterQuery.any$ | async) {
-    <div class="flex items-center">
-      <div class="mr-2 w-px h-6 bg-backgroundMedium"></div>
-      <j-button [className]="'btn-secondary'" (click)="resetAll()">
-        Clear all
-      </j-button>
-    </div>
-  }
 </div>
 
-<!-- Mobile Filter Bottom Sheet Template -->
+<!-- Mobile Filter & View Bottom Sheet Template -->
 <ng-template #filtersSheetTmpl>
   <div class="flex flex-col gap-4">
     <div>
@@ -167,6 +261,43 @@
             <svg-icon name="check" [size]="18" class="text-textLink"></svg-icon>
           }
         </button>
+      </div>
+    </div>
+
+    <div class="border-t border-borderLightest pt-3">
+      <div class="text-xs font-bold uppercase text-textMedium mb-2">Display & Layout</div>
+      <div class="flex flex-col gap-2">
+        <button type="button" class="sheet-filter-row" (click)="toggleDensity()">
+          <span class="flex-1 text-left text-15 font-medium text-textDarkest">
+            Density: {{ density === 'compact' ? 'Compact' : 'Comfortable' }}
+          </span>
+        </button>
+        <div class="flex gap-1.5">
+          <button
+            type="button"
+            class="flex-1 min-h-[44px] rounded border border-borderLight text-sm font-medium"
+            [class.bg-backgroundDarkPrimary]="swimlane === 'none'"
+            [class.text-white]="swimlane === 'none'"
+            (click)="setSwimlane('none')">
+            Standard
+          </button>
+          <button
+            type="button"
+            class="flex-1 min-h-[44px] rounded border border-borderLight text-sm font-medium"
+            [class.bg-backgroundDarkPrimary]="swimlane === 'assignee'"
+            [class.text-white]="swimlane === 'assignee'"
+            (click)="setSwimlane('assignee')">
+            By Assignee
+          </button>
+          <button
+            type="button"
+            class="flex-1 min-h-[44px] rounded border border-borderLight text-sm font-medium"
+            [class.bg-backgroundDarkPrimary]="swimlane === 'priority'"
+            [class.text-white]="swimlane === 'priority'"
+            (click)="setSwimlane('priority')">
+            By Priority
+          </button>
+        </div>
       </div>
     </div>
 

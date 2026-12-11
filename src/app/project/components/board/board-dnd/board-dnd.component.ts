@@ -4,20 +4,35 @@ import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { combineLatest } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
+import { IssuePriority, IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
+import { JUser } from '@trungk18/interface/user';
 import { ProjectQuery } from '@trungk18/project/state/project/project.query';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { AuthQuery } from '@trungk18/project/auth/auth.query';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
 import { FilterState } from '@trungk18/project/state/filter/filter.store';
 import { IssueUtil } from '@trungk18/project/utils/issue';
+import { RankUtil } from '@trungk18/project/utils/rank';
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
+import { BoardPrefsService } from '@trungk18/project/services/board-prefs.service';
+import { BoardDensity, BoardSwimlane } from '@trungk18/project/services/local-storage-persistence.service';
 import { BoardDndListComponent } from '../board-dnd-list/board-dnd-list.component';
+import { IssueCardComponent } from '../../issues/issue-card/issue-card.component';
+import { AvatarComponent } from '../../../../jira-control/avatar/avatar.component';
 
 interface IssueSnapshot {
   id: string;
   status: IssueStatus;
   listPosition: number;
+  rank?: string;
+}
+
+export interface SwimlaneRow {
+  key: string;
+  title: string;
+  avatarUrl?: string;
+  totalCount: number;
+  byStatus: Record<IssueStatus, JIssue[]>;
 }
 
 @UntilDestroy()
@@ -26,7 +41,7 @@ interface IssueSnapshot {
   templateUrl: './board-dnd.component.html',
   styleUrls: ['./board-dnd.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CdkDropListGroup, CdkScrollable, BoardDndListComponent, AsyncPipe]
+  imports: [CdkDropListGroup, CdkScrollable, BoardDndListComponent, IssueCardComponent, AvatarComponent, AsyncPipe]
 })
 export class BoardDndComponent implements OnInit {
   @ViewChild('columnsStrip') columnsStrip?: ElementRef<HTMLElement>;
@@ -38,6 +53,12 @@ export class BoardDndComponent implements OnInit {
     IssueStatus.SELECTED,
     IssueStatus.IN_PROGRESS,
     IssueStatus.DONE
+  ];
+  readonly priorities: IssuePriority[] = [
+    IssuePriority.HIGHEST,
+    IssuePriority.HIGH,
+    IssuePriority.MEDIUM,
+    IssuePriority.LOW
   ];
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -56,10 +77,18 @@ export class BoardDndComponent implements OnInit {
     [IssueStatus.IN_PROGRESS]: 0,
     [IssueStatus.DONE]: 0
   };
+  wipLimits: Partial<Record<IssueStatus, number>> = {};
+
+  density: BoardDensity = 'comfortable';
+  swimlane: BoardSwimlane = 'none';
+  selectMode = false;
+  selectedIds: string[] = [];
+  swimlaneRows: SwimlaneRow[] = [];
 
   grabbedIssueId: string | null = null;
   private _grabOriginSnapshots: IssueSnapshot[] | null = null;
   private _latestIssues: JIssue[] = [];
+  private _latestUsers: JUser[] = [];
   private _latestFilter: FilterState = {
     searchTerm: '',
     userIds: [],
@@ -76,18 +105,23 @@ export class BoardDndComponent implements OnInit {
     private _projectService: ProjectService,
     private _el: ElementRef<HTMLElement>,
     private _cdr: ChangeDetectorRef,
-    @Optional() private _a11y?: AccessibilityService
+    @Optional() private _a11y?: AccessibilityService,
+    @Optional() private _prefs?: BoardPrefsService
   ) {}
 
   ngOnInit(): void {
     combineLatest([
       this.projectQuery.issues$,
+      this.projectQuery.users$,
+      this.projectQuery.wipLimits$,
       this._filterQuery.all$,
       this.authQuery.userId$
     ])
       .pipe(untilDestroyed(this))
-      .subscribe(([issues, filter, currentUserId]) => {
+      .subscribe(([issues, users, wipLimits, filter, currentUserId]) => {
         this._latestIssues = issues;
+        this._latestUsers = users;
+        this.wipLimits = wipLimits || {};
         this._latestFilter = filter;
         this._latestCurrentUserId = currentUserId;
 
@@ -104,8 +138,94 @@ export class BoardDndComponent implements OnInit {
           }
         });
         this.statusCounts = counts;
+        this._rebuildSwimlanes();
         this._cdr.markForCheck();
       });
+
+    if (this._prefs) {
+      combineLatest([this._prefs.prefs$, this._prefs.selectMode$, this._prefs.selectedIds$])
+        .pipe(untilDestroyed(this))
+        .subscribe(([prefs, selectMode, selectedIds]) => {
+          this.density = prefs.density;
+          this.swimlane = prefs.swimlane;
+          this.selectMode = selectMode;
+          this.selectedIds = selectedIds;
+          this._rebuildSwimlanes();
+          this._cdr.markForCheck();
+        });
+    }
+  }
+
+  isWipExceeded(status: IssueStatus): boolean {
+    const limit = this.wipLimits?.[status];
+    return Boolean(limit && limit > 0 && this.statusCounts[status] > limit);
+  }
+
+  isLaneCollapsed(key: string): boolean {
+    return Boolean(this._prefs?.isLaneCollapsed(key));
+  }
+
+  toggleLane(key: string): void {
+    this._prefs?.toggleLaneCollapsed(key);
+  }
+
+  isSelected(issueId: string): boolean {
+    return this.selectedIds.includes(issueId);
+  }
+
+  bulkMoveTo(status: IssueStatus): void {
+    if (!status) {
+      return;
+    }
+    this._projectService.bulkUpdateIssues(
+      this.selectedIds,
+      { status },
+      `Moved ${this.selectedIds.length} issue${this.selectedIds.length === 1 ? '' : 's'} to ${IssueStatusDisplay[status]}`
+    );
+    this._prefs?.clearSelection();
+  }
+
+  bulkSetPriority(priority: IssuePriority): void {
+    if (!priority) {
+      return;
+    }
+    this._projectService.bulkUpdateIssues(
+      this.selectedIds,
+      { priority },
+      `Set priority to ${priority} for ${this.selectedIds.length} issue${this.selectedIds.length === 1 ? '' : 's'}`
+    );
+    this._prefs?.clearSelection();
+  }
+
+  bulkAssignToMe(): void {
+    if (!this._latestCurrentUserId) {
+      return;
+    }
+    const targetIds = new Set(this.selectedIds);
+    const updated = this._latestIssues.filter((i) => targetIds.has(i.id));
+    if (!updated.length) {
+      return;
+    }
+    const firstAssigned = updated[0].userIds.includes(this._latestCurrentUserId);
+    updated.forEach((iss) => {
+      const nextUsers = firstAssigned
+        ? iss.userIds.filter((id) => id !== this._latestCurrentUserId)
+        : Array.from(new Set([...iss.userIds, this._latestCurrentUserId]));
+      this._projectService.updateIssue(
+        { ...iss, userIds: nextUsers },
+        { actionLabel: 'Updated assignees', showToast: false }
+      );
+    });
+    this._prefs?.clearSelection();
+  }
+
+  bulkDelete(): void {
+    this._projectService.bulkDeleteIssues(this.selectedIds);
+    this._prefs?.toggleSelectMode(false);
+  }
+
+  clearSelection(): void {
+    this._prefs?.toggleSelectMode(false);
   }
 
   selectStatusTab(status: IssueStatus, index: number): void {
@@ -144,7 +264,8 @@ export class BoardDndComponent implements OnInit {
     this._grabOriginSnapshots = this._latestIssues.map((i) => ({
       id: i.id,
       status: i.status,
-      listPosition: i.listPosition
+      listPosition: i.listPosition,
+      rank: i.rank
     }));
     this.grabbedIssueId = issue.id;
     const colIssues = this._getVisibleSortedByStatus(issue.status);
@@ -172,16 +293,24 @@ export class BoardDndComponent implements OnInit {
       return;
     }
     if (this._grabOriginSnapshots) {
+      const restored: JIssue[] = [];
       this._grabOriginSnapshots.forEach((snap) => {
         const current = this._latestIssues.find((i) => i.id === snap.id);
         if (current && (current.status !== snap.status || current.listPosition !== snap.listPosition)) {
-          this._projectService.updateIssue({
+          restored.push({
             ...current,
             status: snap.status,
-            listPosition: snap.listPosition
+            listPosition: snap.listPosition,
+            rank: snap.rank
           });
         }
       });
+      if (restored.length) {
+        this._projectService.applyColumnReorder(restored, issue, undefined, {
+          skipUndo: true,
+          showToast: false
+        });
+      }
     }
     this.grabbedIssueId = null;
     this._grabOriginSnapshots = null;
@@ -210,9 +339,7 @@ export class BoardDndComponent implements OnInit {
       const reordered = [...currentCol];
       const [moved] = reordered.splice(currentIdx, 1);
       reordered.splice(targetIdx, 0, moved);
-      reordered.forEach((item, idx) => {
-        this._projectService.updateIssue({ ...item, listPosition: idx + 1 });
-      });
+      this._projectService.applyColumnReorder(reordered, issue, issue.status);
       this._focusIssueCard(issue.id);
       this._a11y?.announce(
         `Moved ${issue.type}-${issue.id} to ${IssueStatusDisplay[issue.status]}, position ${targetIdx + 1} of ${reordered.length}.`
@@ -231,18 +358,82 @@ export class BoardDndComponent implements OnInit {
     const nextTargetCol = [...targetCol];
     nextTargetCol.splice(insertIdx, 0, { ...issue, status: targetStatus });
 
-    sourceRemaining.forEach((item, idx) => {
-      this._projectService.updateIssue({ ...item, listPosition: idx + 1 });
+    this._projectService.applyColumnReorder(sourceRemaining, undefined, issue.status, {
+      skipUndo: true,
+      showToast: false
     });
-    nextTargetCol.forEach((item, idx) => {
-      this._projectService.updateIssue({ ...item, status: targetStatus, listPosition: idx + 1 });
-    });
+    this._projectService.applyColumnReorder(nextTargetCol, issue, targetStatus);
 
     this.activeStatus = targetStatus;
     this._focusIssueCard(issue.id);
     this._a11y?.announce(
       `Moved ${issue.type}-${issue.id} to ${IssueStatusDisplay[targetStatus]}, position ${insertIdx + 1} of ${nextTargetCol.length}.`
     );
+  }
+
+  private _rebuildSwimlanes(): void {
+    if (this.swimlane === 'none') {
+      this.swimlaneRows = [];
+      return;
+    }
+    const filtered = RankUtil.sortByRank(
+      this._filterIssues(this._latestIssues, this._latestFilter, this._latestCurrentUserId)
+    );
+
+    const makeEmptyStatuses = (): Record<IssueStatus, JIssue[]> => ({
+      [IssueStatus.BACKLOG]: [],
+      [IssueStatus.SELECTED]: [],
+      [IssueStatus.IN_PROGRESS]: [],
+      [IssueStatus.DONE]: []
+    });
+
+    if (this.swimlane === 'priority') {
+      const order = [
+        IssuePriority.HIGHEST,
+        IssuePriority.HIGH,
+        IssuePriority.MEDIUM,
+        IssuePriority.LOW,
+        IssuePriority.LOWEST
+      ];
+      this.swimlaneRows = order.map((priority) => {
+        const matching = filtered.filter((i) => i.priority === priority);
+        const byStatus = makeEmptyStatuses();
+        matching.forEach((i) => byStatus[i.status]?.push(i));
+        return {
+          key: `priority-${priority}`,
+          title: `${priority} Priority`,
+          totalCount: matching.length,
+          byStatus
+        };
+      });
+      return;
+    }
+
+    // Group by primary assignee (or Unassigned)
+    const rows: SwimlaneRow[] = this._latestUsers.map((user) => {
+      const matching = filtered.filter((i) => i.userIds.includes(user.id));
+      const byStatus = makeEmptyStatuses();
+      matching.forEach((i) => byStatus[i.status]?.push(i));
+      return {
+        key: `user-${user.id}`,
+        title: user.name,
+        avatarUrl: user.avatarUrl,
+        totalCount: matching.length,
+        byStatus
+      };
+    });
+
+    const unassigned = filtered.filter((i) => !i.userIds?.length);
+    const unassignedByStatus = makeEmptyStatuses();
+    unassigned.forEach((i) => unassignedByStatus[i.status]?.push(i));
+    rows.push({
+      key: 'user-unassigned',
+      title: 'Unassigned',
+      totalCount: unassigned.length,
+      byStatus: unassignedByStatus
+    });
+
+    this.swimlaneRows = rows;
   }
 
   private _focusIssueCard(issueId: string): void {
@@ -259,9 +450,7 @@ export class BoardDndComponent implements OnInit {
 
   private _getVisibleSortedByStatus(status: IssueStatus): JIssue[] {
     const filtered = this._filterIssues(this._latestIssues, this._latestFilter, this._latestCurrentUserId);
-    return filtered
-      .filter((x) => x.status === status)
-      .sort((a, b) => a.listPosition - b.listPosition);
+    return RankUtil.sortByRank(filtered.filter((x) => x.status === status));
   }
 
   private _filterIssues(

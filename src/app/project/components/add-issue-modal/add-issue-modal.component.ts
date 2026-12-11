@@ -96,11 +96,22 @@ export class AddIssueModalComponent implements OnInit, AfterViewInit {
       ...this.issueForm.getRawValue(),
       id: IssueUtil.getRandomId(),
       status: IssueStatus.BACKLOG,
+      listPosition: this._projectQuery.lastIssuePosition
+        ? this._projectQuery.lastIssuePosition(IssueStatus.BACKLOG) + 1
+        : 1,
+      rank: this._projectQuery.nextRankForStatus
+        ? this._projectQuery.nextRankForStatus(IssueStatus.BACKLOG)
+        : undefined,
+      labels: [],
+      dueDate: null,
       createdAt: now,
       updatedAt: now
     };
 
-    this._projectService.updateIssue(issue);
+    this._projectService.updateIssue(issue, {
+      actionLabel: `Created ${issue.type}-${issue.id}`,
+      showToast: true
+    });
     this.closeModal();
   }
 

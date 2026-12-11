@@ -10,10 +10,13 @@ import { JUser } from '@trungk18/interface/user';
 import { ProjectQuery } from '@trungk18/project/state/project/project.query';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { IssueUtil } from '@trungk18/project/utils/issue';
+import { RankUtil } from '@trungk18/project/utils/rank';
 import { ViewportService } from '@trungk18/core/services/viewport.service';
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
 import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
+import { BoardPrefsService } from '@trungk18/project/services/board-prefs.service';
+import { BoardDensity } from '@trungk18/project/services/local-storage-persistence.service';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
 import { AvatarComponent } from '../../../../jira-control/avatar/avatar.component';
 
@@ -37,6 +40,10 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
 export class IssueCardComponent implements OnChanges, OnInit {
   @Input() issue: JIssue;
   @Input() isGrabbed = false;
+  @Input() density: BoardDensity = 'comfortable';
+  @Input() selectMode = false;
+  @Input() isSelected = false;
+  @Input() columnIssueIds: string[] = [];
 
   @Output() keyboardGrab = new EventEmitter<JIssue>();
   @Output() keyboardDrop = new EventEmitter<JIssue>();
@@ -46,6 +53,9 @@ export class IssueCardComponent implements OnChanges, OnInit {
   assignees: JUser[] = [];
   issueTypeIcon: string;
   priorityIcon: IssuePriorityIcon;
+  descriptionPreview = '';
+  isRecentlyUpdated = false;
+  isOverdue = false;
 
   readonly statuses: IssueStatus[] = [
     IssueStatus.BACKLOG,
@@ -63,7 +73,8 @@ export class IssueCardComponent implements OnChanges, OnInit {
     public viewport: ViewportService,
     private _bottomSheet: BottomSheetService,
     private _cdr: ChangeDetectorRef,
-    @Optional() private _a11y?: AccessibilityService
+    @Optional() private _a11y?: AccessibilityService,
+    @Optional() private _prefs?: BoardPrefsService
   ) {}
 
   get cardAriaLabel(): string {
@@ -71,7 +82,8 @@ export class IssueCardComponent implements OnChanges, OnInit {
     if (this.isGrabbed) {
       return `Moving ${this.issue.type}-${this.issue.id}: ${this.issue.title}. Use arrow keys to move, Space or Enter to drop, Escape to cancel.`;
     }
-    return `${this.issue.type}-${this.issue.id}: ${this.issue.title}. Status ${statusLabel}, priority ${this.issue.priority}.`;
+    const sel = this.isSelected ? 'Selected. ' : '';
+    return `${sel}${this.issue.type}-${this.issue.id}: ${this.issue.title}. Status ${statusLabel}, priority ${this.issue.priority}.`;
   }
 
   ngOnInit(): void {
@@ -88,6 +100,9 @@ export class IssueCardComponent implements OnChanges, OnInit {
     if (issueChange && issueChange.currentValue !== issueChange.previousValue) {
       this.issueTypeIcon = IssueUtil.getIssueTypeIcon(this.issue.type);
       this.priorityIcon = IssueUtil.getIssuePriorityIcon(this.issue.priority);
+      this.descriptionPreview = this._stripHtml(this.issue.description || '');
+      this.isRecentlyUpdated = this._checkRecentlyUpdated(this.issue.updatedAt);
+      this.isOverdue = this._checkOverdue(this.issue.dueDate, this.issue.status);
     }
   }
 
@@ -138,6 +153,27 @@ export class IssueCardComponent implements OnChanges, OnInit {
     }
   }
 
+  onCardClick(event: MouseEvent): void {
+    if (this.selectMode || event.metaKey || event.ctrlKey || event.shiftKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      this._prefs?.toggleIssueSelected(this.issue.id, this.columnIssueIds, event.shiftKey);
+      return;
+    }
+    this.openIssueModal(this.issue.id);
+  }
+
+  toggleSelectionCheckbox(event: Event): void {
+    event.stopPropagation();
+    const isShift = event instanceof MouseEvent ? event.shiftKey : false;
+    this._prefs?.toggleIssueSelected(this.issue.id, this.columnIssueIds, isShift);
+  }
+
+  onCardFocus(): void {
+    this._prefs?.setActiveCardId(this.issue.id);
+    this.preloadIssueModal();
+  }
+
   openIssueModal(issueId: string): void {
     void this._overlay.openIssueModal(issueId);
   }
@@ -165,14 +201,34 @@ export class IssueCardComponent implements OnChanges, OnInit {
     if (status === this.issue.status) {
       return;
     }
-    const newPosition = this._projectQuery.lastIssuePosition(status) + 1;
-    this._projectService.updateIssue({
-      ...this.issue,
-      status,
-      listPosition: newPosition
-    });
+    const allIssues = this._projectQuery.getValue().issues;
+    const targetCol = RankUtil.sortByRank(
+      allIssues.filter((x) => x.status === status && x.id !== this.issue.id)
+    ).concat([{ ...this.issue, status }]);
+    this._projectService.applyColumnReorder(targetCol, this.issue, status);
     this._a11y?.announce(
-      `Moved ${this.issue.type}-${this.issue.id} to ${IssueStatusDisplay[status]}, position ${newPosition} of ${newPosition}.`
+      `Moved ${this.issue.type}-${this.issue.id} to ${IssueStatusDisplay[status]}, position ${targetCol.length} of ${targetCol.length}.`
     );
+  }
+
+  private _stripHtml(html: string): string {
+    const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    return plain.length > 140 ? `${plain.slice(0, 140)}…` : plain;
+  }
+
+  private _checkRecentlyUpdated(updatedAt: string): boolean {
+    if (!updatedAt) {
+      return false;
+    }
+    const ts = Date.parse(updatedAt);
+    return !Number.isNaN(ts) && Date.now() - ts < 15 * 60 * 1000;
+  }
+
+  private _checkOverdue(dueDate: string | null | undefined, status: IssueStatus): boolean {
+    if (!dueDate || status === IssueStatus.DONE) {
+      return false;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    return dueDate < today;
   }
 }

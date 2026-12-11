@@ -48,4 +48,28 @@
       </j-button>
     </div>
   </form>
+
+  <section class="mt-8 pt-6 border-t border-borderLightest w-full max-w-xl" aria-label="Local workspace backup">
+    <h2 class="text-base font-semibold text-textDarkest m-0 mb-1">Local Workspace Data</h2>
+    <p class="text-sm text-textMedium m-0 mb-4">
+      All edits stay in your browser's localStorage. Export a JSON backup, import an existing board, or reset to demo data.
+    </p>
+    <div class="flex flex-wrap items-center gap-2">
+      <j-button className="btn-secondary" (click)="exportBoardJson()">
+        Export JSON
+      </j-button>
+      <label class="inline-flex items-center px-3 py-2 min-h-[36px] rounded bg-backgroundLight text-textDark text-sm font-medium cursor-pointer hover:bg-backgroundMedium">
+        <span>Import JSON</span>
+        <input
+          type="file"
+          accept="application/json,.json"
+          class="sr-only"
+          aria-label="Import board JSON file"
+          (change)="onImportFile($event)" />
+      </label>
+      <j-button className="btn-empty" (click)="resetDemoData()">
+        Reset demo data
+      </j-button>
+    </div>
+  </section>
 </div>

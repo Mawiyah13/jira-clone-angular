@@ -45,7 +45,7 @@ test.describe('Accessibility (WCAG 2.2 AA)', () => {
     await page.goto('/project/board', { waitUntil: 'networkidle' });
     await page.waitForSelector('issue-card');
 
-    await page.locator('aside.navbarLeft button[aria-label="Create issue"]').click();
+    await page.locator('aside.navbarLeft button[aria-label^="Create issue"]').click();
     await page.waitForSelector('form.issue-form');
     await page.waitForTimeout(300);
     await assertNoSeriousOrCriticalA11y(page, 'create-issue-modal');
@@ -67,7 +67,7 @@ test.describe('Accessibility (WCAG 2.2 AA)', () => {
     await page.goto('/project/board', { waitUntil: 'networkidle' });
     await page.waitForSelector('issue-card');
 
-    await page.locator('aside.navbarLeft button[aria-label="Search issues"]').click();
+    await page.locator('aside.navbarLeft button[aria-label^="Search issues"]').click();
     await page.waitForSelector('search-drawer');
     await page.waitForTimeout(300);
     await assertNoSeriousOrCriticalA11y(page, 'search-drawer');

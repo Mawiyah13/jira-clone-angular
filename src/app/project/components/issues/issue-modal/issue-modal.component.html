@@ -2,6 +2,7 @@
   <issue-detail
     class="flex-1 min-h-0 flex flex-col"
     [issue]="issue$ | async"
+    [autoFocusTitle]="focusTitle"
     [isShowFullScreenButton]="true"
     [isShowCloseButton]="true"
     (onClosed)="closeModal()"

@@ -116,3 +116,33 @@ All notable frontend improvements are documented here per phase. No backend code
     - `issue-desktop`: Perf `60`, A11y `100`, BP `100`, SEO `100` (FCP `0.2 s`, TBT `190 ms`)
 - **Known issues**:
   - Mobile `board` Lighthouse Performance reaches `57` rather than `>=90` under 4x CPU throttling due to baseline Angular + `ng-zorro-antd` + `@angular/cdk/drag-drop` script parse/hydration cost and ng-zorro stylesheet size; issue `2021` demo description embeds large unoptimized external GIFs.
+
+---
+
+## Phase 4 — Interaction Polish (Client-Side Productivity) (2026-12-11)
+
+- **What changed**:
+  - **Command Palette (`Cmd/Ctrl+K`) & Mobile trigger**: fuzzy searches issues, runs actions (create issue, toggle filters, switch density/swimlanes, cycle theme, move focused issue, undo/redo, open shortcuts), full ARIA `combobox`/`listbox` support (`CommandPaletteComponent`).
+  - **Keyboard Shortcuts & `?` Cheat-Sheet**: `C` create, `/` focus search, `J/K` move card focus, `Enter` open, `E` edit title, `M` move menu, `A` assign to me, `1-4` priority, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+Shift+Z` redo, `Esc` close/clear selection, automatically suppressed while typing in inputs; tooltips include shortcut hints (`KeyboardShortcutsService`, `ShortcutsModalComponent`).
+  - **Optimistic UI + Undo/Redo + Toast**: 30-step in-memory history stack (`ProjectService`) + floating accessible `UndoToastComponent` (`6.5s`, hover/focus pause).
+  - **URL-Synced State**: bidirectional query param sync (`q`, `assignees`, `mine`, `hideDone`, `lane`, `density`, `selectedIssue`) surviving reload and browser history (`UrlSyncService`).
+  - **Persisted Column Order & LocalStorage Persistence**: optional `rank`, `dueDate`, `labels`, `activity` fields on `JIssue` and `wipLimits` on `JProject`, lexicographic `RankUtil`, automatic schema migration for legacy snapshots (`LocalStoragePersistenceService`), plus Export JSON, validated Import JSON, and Reset Demo Data on Settings page & toolbar.
+  - **Board Power Features**: saved views chips in `localStorage`, inline column `+ Add issue` quick-add (Enter creates + retains focus), Shift/Cmd-click & mobile Select mode multi-select with floating bulk actions bar, collapsible Swimlanes (`None` / `By Assignee` / `By Priority`), editable per-column WIP limit hints with accessible warnings, card density (`Comfortable` / `Compact`), labels, due dates, hover preview snippet, and recently updated dot.
+  - **Inline Editing, Drafts, Activity & Onboarding**: Enter/Esc inline title editing, debounced `localStorage` draft autosave for description & comments, local per-issue Activity Timeline, dismissible first-run coach marks strip, smart empty column states, and 404/bad-issue-ID `NotFoundComponent`.
+- **Files touched**:
+  - `src/app/interface/{issue.ts,project.ts}`, `src/app/project/utils/rank.ts`
+  - `src/app/project/services/{local-storage-persistence.service.ts,board-prefs.service.ts,undo-toast.service.ts,url-sync.service.ts,keyboard-shortcuts.service.ts,project-overlay.service.ts}`
+  - `src/app/jira-control/undo-toast/undo-toast.component.ts`
+  - `src/app/project/state/project/{project.service.ts,project.query.ts}`
+  - `src/app/project/{project.routes.ts,project.component.ts,project.component.html}`
+  - `src/app/project/components/{command-palette/command-palette.component.ts,shortcuts-modal/shortcuts-modal.component.ts,not-found/not-found.component.ts}`
+  - `src/app/project/components/board/{board-filter,board-dnd,board-dnd-list}/*`
+  - `src/app/project/components/issues/{issue-card,issue-detail,issue-title,issue-description,issue-comment,issue-modal}/*`
+  - `src/app/project/components/{add-issue-modal/add-issue-modal.component.ts,navigation/navbar-left/navbar-left.component.*}`
+  - `src/app/project/pages/{board/board.component.*,settings/settings.component.*,full-issue-detail/full-issue-detail.component.*}`
+  - `e2e/playwright/a11y.spec.ts`
+- **How verified**:
+  - `npm run build` (exit 0), `npm run lint` (exit 0), `npm test` (exit 0, 19 files / 38 tests passed), `npm run a11y` (exit 0, 7/7 passed).
+  - Playwright feature check: quick-add + `localStorage` reload persistence, Undo toast recovery, `Ctrl+K` command palette & `?` shortcuts modal, URL query param `q` sync across reload, `/project/issue/999999` 404 rendering, swimlanes grouping, `overflowX: false` at `375px`, `768px`, and `1440px`, 0 page errors.
+- **Known issues**:
+  - Dark mode theme tokens and Storybook component stories will be completed in Phase 5.

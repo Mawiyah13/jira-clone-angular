@@ -1,4 +1,4 @@
-import { JIssue } from './issue';
+import { IssueStatus, JIssue } from './issue';
 import { JUser } from './user';
 
 export interface JProject {
@@ -11,6 +11,7 @@ export interface JProject {
   updateAt: string;
   issues: JIssue[];
   users: JUser[];
+  wipLimits?: Partial<Record<IssueStatus, number>>;
 }
 
 export enum ProjectCategory {

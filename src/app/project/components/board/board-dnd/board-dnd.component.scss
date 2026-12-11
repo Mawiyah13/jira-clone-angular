@@ -57,6 +57,11 @@
   color: #172b4d;
   font-size: 12px;
   font-weight: 700;
+
+  &.is-warning {
+    background: #de350b;
+    color: #ffffff;
+  }
 }
 
 .board-columns {
@@ -101,5 +106,54 @@
     width: calc(25% - 6px);
     flex: 1 1 0%;
     min-width: 0;
+  }
+}
+
+.bulk-actions-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 680px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #091e42;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(9, 30, 66, 0.38);
+}
+
+.bulk-select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #172b4d;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.bulk-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  &.is-danger {
+    background: #de350b;
+    border-color: #de350b;
   }
 }

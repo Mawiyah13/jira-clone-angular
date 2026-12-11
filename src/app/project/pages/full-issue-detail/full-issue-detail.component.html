@@ -1,6 +1,12 @@
 <div class="px-3 py-4 sm:px-6 sm:py-6 lg:py-8 lg:pl-8 lg:pr-6 h-full w-full flex flex-col">
   <breadcrumbs [items]="breadcrumbs"></breadcrumbs>
-  @if (issueId) {
+  @if (notFound) {
+    <app-not-found
+      code="404"
+      [heading]="'Issue ' + issueId + ' not found'"
+      message="This issue may have been deleted or the ID in the URL does not match any item in this local board.">
+    </app-not-found>
+  } @else if (issueId) {
     <issue-detail
       [issue]="issueById$ | async"
       [isShowCloseButton]="false"

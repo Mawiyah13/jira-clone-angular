@@ -11,18 +11,20 @@ import { DeleteIssueModel } from '@trungk18/interface/ui-model/delete-issue-mode
 import { IssueDetailComponent } from '../../components/issues/issue-detail/issue-detail.component';
 import { AsyncPipe } from '@angular/common';
 import { BreadcrumbsComponent } from '../../../jira-control/breadcrumbs/breadcrumbs.component';
+import { NotFoundComponent } from '../../components/not-found/not-found.component';
 
 @Component({
     selector: 'full-issue-detail',
     templateUrl: './full-issue-detail.component.html',
     styleUrls: ['./full-issue-detail.component.scss'],
-    imports: [BreadcrumbsComponent, IssueDetailComponent, AsyncPipe]
+    imports: [BreadcrumbsComponent, IssueDetailComponent, NotFoundComponent, AsyncPipe]
 })
 @UntilDestroy()
 export class FullIssueDetailComponent implements OnInit {
   project: JProject;
   issueById$: Observable<JIssue>;
   issueId: string;
+  notFound = false;
   get breadcrumbs(): string[] {
     return [ProjectConst.Projects, this.project?.name, 'Issues', this.issueId];
   }
@@ -38,6 +40,9 @@ export class FullIssueDetailComponent implements OnInit {
     this.getIssue();
     this._projectQuery.all$.pipe(untilDestroyed(this)).subscribe((project) => {
       this.project = project;
+      if (project.issues?.length && this.issueId) {
+        this.notFound = !project.issues.some((i) => i.id === this.issueId);
+      }
     });
   }
 

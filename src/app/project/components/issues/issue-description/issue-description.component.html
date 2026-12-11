@@ -1,3 +1,11 @@
+@if (hasRestoredDraft && !isEditing) {
+  <div class="mb-2 flex items-center justify-between gap-2 rounded bg-blue-50 px-3 py-1.5 text-xs text-primary">
+    <span>Unsaved description draft available.</span>
+    <button type="button" class="font-semibold underline bg-transparent border-0 cursor-pointer" (click)="setEditMode(true)">
+      Resume draft
+    </button>
+  </div>
+}
 @if (isEditing) {
   @defer (when isEditing; prefetch on idle) {
     <j-rich-text-editor

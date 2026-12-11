@@ -55,6 +55,32 @@
         </div>
     </header>
 
+    @if (prefs && (prefs.coachMarksDismissed$ | async) === false) {
+      <aside
+        class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-textDark"
+        aria-label="Workspace tips">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-semibold text-primary">Pro tips:</span>
+          <span><kbd class="font-mono font-semibold">Ctrl+K</kbd> Command palette</span>
+          <span><kbd class="font-mono font-semibold">C</kbd> New issue</span>
+          <span><kbd class="font-mono font-semibold">/</kbd> Filter</span>
+          <span><kbd class="font-mono font-semibold">J/K</kbd> Navigate cards</span>
+          <button
+            type="button"
+            class="underline font-semibold text-textLink bg-transparent border-0 p-0 cursor-pointer"
+            (click)="openShortcutsModal()">
+            All shortcuts (?)
+          </button>
+        </div>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded bg-white border border-blue-200 font-semibold text-textDark cursor-pointer"
+          (click)="dismissCoachMarks()">
+          Got it
+        </button>
+      </aside>
+    }
+
     <board-filter></board-filter>
     <board-dnd></board-dnd>
 </div>

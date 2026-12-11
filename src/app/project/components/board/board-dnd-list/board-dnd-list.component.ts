@@ -1,14 +1,30 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Optional,
+  Output,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
 import { FilterState } from '@trungk18/project/state/filter/filter.store';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
+import { ProjectQuery } from '@trungk18/project/state/project/project.query';
+import { FilterService } from '@trungk18/project/state/filter/filter.service';
 import { Observable, combineLatest } from 'rxjs';
 import { untilDestroyed, UntilDestroy } from '@ngneat/until-destroy';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
 import * as dateFns from 'date-fns';
 import { IssueUtil } from '@trungk18/project/utils/issue';
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
+import { BoardDensity } from '@trungk18/project/services/local-storage-persistence.service';
 import { IssueCardComponent } from '../../issues/issue-card/issue-card.component';
 
 @Component({
@@ -18,14 +34,19 @@ import { IssueCardComponent } from '../../issues/issue-card/issue-card.component
   styleUrls: ['./board-dnd-list.component.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CdkDropList, IssueCardComponent, CdkDrag]
+  imports: [CdkDropList, IssueCardComponent, CdkDrag, FormsModule]
 })
 @UntilDestroy()
 export class BoardDndListComponent implements OnInit {
+  @ViewChild('quickAddInput') quickAddInput?: ElementRef<HTMLInputElement>;
+
   @Input() status: IssueStatus;
   @Input() currentUserId: string;
   @Input() issues$: Observable<JIssue[]>;
   @Input() grabbedIssueId: string | null = null;
+  @Input() density: BoardDensity = 'comfortable';
+  @Input() selectMode = false;
+  @Input() selectedIds: string[] = [];
 
   @Output() keyboardGrab = new EventEmitter<JIssue>();
   @Output() keyboardDrop = new EventEmitter<JIssue>();
@@ -35,25 +56,96 @@ export class BoardDndListComponent implements OnInit {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   IssueStatusDisplay = IssueStatusDisplay;
   issues: JIssue[] = [];
+  hasActiveFilters = false;
+  wipLimit: number | null = null;
+  isEditingWip = false;
+  wipInputVal = '';
+  isQuickAddOpen = false;
+  quickAddTitle = '';
 
   get issuesCount(): number {
     return this.issues.length;
+  }
+
+  get issueIds(): string[] {
+    return this.issues.map((i) => i.id);
+  }
+
+  get isWipExceeded(): boolean {
+    return Boolean(this.wipLimit && this.wipLimit > 0 && this.issuesCount > this.wipLimit);
   }
 
   constructor(
     private _projectService: ProjectService,
     private _filterQuery: FilterQuery,
     private _cdr: ChangeDetectorRef,
-    @Optional() private _a11y?: AccessibilityService
+    @Optional() private _a11y?: AccessibilityService,
+    @Optional() private _projectQuery?: ProjectQuery,
+    @Optional() private _filterService?: FilterService
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.issues$, this._filterQuery.all$])
+    combineLatest([this.issues$, this._filterQuery.all$, this._filterQuery.any$])
       .pipe(untilDestroyed(this))
-      .subscribe(([issues, filter]) => {
+      .subscribe(([issues, filter, anyFilter]) => {
         this.issues = this.filterIssues(issues, filter);
+        this.hasActiveFilters = anyFilter;
         this._cdr.markForCheck();
       });
+
+    this._projectQuery?.wipLimits$.pipe(untilDestroyed(this)).subscribe((limits) => {
+      const nextLimit = limits?.[this.status] ?? null;
+      this.wipLimit = nextLimit && nextLimit > 0 ? nextLimit : null;
+      this._cdr.markForCheck();
+    });
+  }
+
+  isSelected(issueId: string): boolean {
+    return this.selectedIds.includes(issueId);
+  }
+
+  openQuickAdd(): void {
+    this.isQuickAddOpen = true;
+    this._cdr.markForCheck();
+    queueMicrotask(() => {
+      this.quickAddInput?.nativeElement?.focus();
+    });
+  }
+
+  closeQuickAdd(): void {
+    this.isQuickAddOpen = false;
+    this.quickAddTitle = '';
+    this._cdr.markForCheck();
+  }
+
+  submitQuickAdd(): void {
+    const title = this.quickAddTitle.trim();
+    if (!title) {
+      return;
+    }
+    const created = this._projectService.quickCreateIssue(title, this.status, this.currentUserId);
+    this.quickAddTitle = '';
+    this._a11y?.announce(
+      `Created ${created.type}-${created.id} in ${IssueStatusDisplay[this.status]}.`
+    );
+    queueMicrotask(() => {
+      this.quickAddInput?.nativeElement?.focus();
+    });
+  }
+
+  toggleWipEditor(): void {
+    this.isEditingWip = !this.isEditingWip;
+    this.wipInputVal = this.wipLimit ? String(this.wipLimit) : '';
+  }
+
+  saveWipLimit(): void {
+    const parsed = Number(this.wipInputVal);
+    this._projectService.setWipLimit(this.status, !this.wipInputVal || parsed <= 0 ? null : parsed);
+    this.isEditingWip = false;
+  }
+
+  clearFilters(): void {
+    this._filterService?.resetAll();
   }
 
   drop(event: CdkDragDrop<JIssue[]>): void {
@@ -61,7 +153,7 @@ export class BoardDndListComponent implements OnInit {
     const newIssues = [...event.container.data];
     if (event.previousContainer === event.container) {
       moveItemInArray(newIssues, event.previousIndex, event.currentIndex);
-      this.updateListPosition(newIssues);
+      this._projectService.applyColumnReorder(newIssues, newIssue, this.status);
       this._a11y?.announce(
         `Moved ${newIssue.type}-${newIssue.id} to ${IssueStatusDisplay[this.status]}, position ${event.currentIndex + 1} of ${newIssues.length}.`
       );
@@ -73,11 +165,14 @@ export class BoardDndListComponent implements OnInit {
         event.currentIndex
       );
       const targetStatus = event.container.id as IssueStatus;
-      this.updateListPosition(newIssues);
       newIssue.status = targetStatus;
-      this._projectService.updateIssue(newIssue);
+      this._projectService.applyColumnReorder(newIssues, newIssue, targetStatus);
+      const wipWarning =
+        this.wipLimit && newIssues.length > this.wipLimit
+          ? ` Warning: WIP limit ${this.wipLimit} exceeded.`
+          : '';
       this._a11y?.announce(
-        `Moved ${newIssue.type}-${newIssue.id} to ${IssueStatusDisplay[targetStatus]}, position ${event.currentIndex + 1} of ${newIssues.length}.`
+        `Moved ${newIssue.type}-${newIssue.id} to ${IssueStatusDisplay[targetStatus]}, position ${event.currentIndex + 1} of ${newIssues.length}.${wipWarning}`
       );
     }
   }

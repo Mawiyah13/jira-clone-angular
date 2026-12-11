@@ -5,6 +5,8 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter } from 'rxjs/operators';
 import { ProjectOverlayService } from './services/project-overlay.service';
+import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
+import { UrlSyncService } from './services/url-sync.service';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { LoginPayload } from '@trungk18/project/auth/loginPayload';
 import { SideBarLinks } from '@trungk18/project/config/sidebar';
@@ -16,6 +18,7 @@ import { AuthQuery } from './auth/auth.query';
 import { SvgDefinitionsComponent } from '../jira-control/svg-definitions/svg-definitions.component';
 import { SvgIconComponent } from '../jira-control/svg-icon/svg-icon.component';
 import { AvatarComponent } from '../jira-control/avatar/avatar.component';
+import { UndoToastComponent } from '../jira-control/undo-toast/undo-toast.component';
 import { NavigationComponent } from './components/navigation/navigation/navigation.component';
 
 @Component({
@@ -32,7 +35,8 @@ import { NavigationComponent } from './components/navigation/navigation/navigati
     NavigationComponent,
     SvgDefinitionsComponent,
     SvgIconComponent,
-    AvatarComponent
+    AvatarComponent,
+    UndoToastComponent
   ]
 })
 @UntilDestroy()
@@ -49,7 +53,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
     @Optional() public projectQuery?: ProjectQuery,
     @Optional() public authQuery?: AuthQuery,
     @Optional() private _overlay?: ProjectOverlayService,
-    @Optional() private _router?: Router
+    @Optional() private _router?: Router,
+    @Optional() private _shortcuts?: KeyboardShortcutsService,
+    @Optional() private _urlSync?: UrlSyncService
   ) {
     this.expanded = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
   }
@@ -58,6 +64,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
     this._authService.login(new LoginPayload());
     this._projectService.getProject();
     this.handleResize();
+    this._urlSync?.init((issueId) => void this._overlay?.openIssueModal(issueId));
 
     if (this._router) {
       this._router.events
@@ -115,11 +122,21 @@ export class ProjectComponent implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    this._shortcuts?.handleKeydown(event);
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.mobileDrawerOpen) {
       this.closeMobileDrawer(true);
     }
+  }
+
+  openCommandPalette(): void {
+    this.closeMobileDrawer(false);
+    void this._overlay?.openCommandPalette();
   }
 
   openSearchDrawer(): void {

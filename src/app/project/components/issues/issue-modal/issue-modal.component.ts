@@ -17,16 +17,19 @@ import { IssueDetailComponent } from '../issue-detail/issue-detail.component';
 })
 export class IssueModalComponent implements AfterViewInit {
   issue$: Observable<JIssue>;
+  focusTitle: boolean;
 
   constructor(
     private _modal: NzModalRef,
     private _router: Router,
     private _projectService: ProjectService,
-    @Inject(NZ_MODAL_DATA) private modalData: { issue$: Observable<JIssue> },
+    @Inject(NZ_MODAL_DATA)
+    private modalData: { issue$: Observable<JIssue>; issueId?: string; focusTitle?: boolean },
     @Optional() private _el?: ElementRef<HTMLElement>,
     @Optional() private _a11y?: AccessibilityService
   ) {
     this.issue$ = this.modalData.issue$;
+    this.focusTitle = Boolean(this.modalData.focusTitle);
   }
 
   ngAfterViewInit(): void {

@@ -1,6 +1,11 @@
 .status-list {
-  @apply flex flex-col h-full rounded-sm bg-backgroundLightest flex-shrink-0;
-  padding-bottom: 20px;
+  @apply flex flex-col h-full rounded-sm bg-backgroundLightest flex-shrink-0 transition-colors duration-150;
+  padding-bottom: 12px;
+
+  &.is-wip-exceeded {
+    background: #fff5f5;
+    outline: 1px solid #feb2b2;
+  }
 
   .cdk-drop-list-dragging {
     transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
@@ -8,6 +13,78 @@
     .cdk-drag:not(.cdk-drag-placeholder) {
       transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
     }
+  }
+}
+
+.cdk-drop-list-receiving {
+  background: rgba(7, 71, 166, 0.04);
+  border-radius: 6px;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: #ebecf0;
+  color: #42526e;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 150ms ease, background-color 150ms ease;
+
+  &.is-warning {
+    background: #de350b;
+    color: #ffffff;
+  }
+}
+
+.wip-trigger-btn {
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  color: #5e6c84;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(9, 30, 66, 0.08);
+    color: #172b4d;
+  }
+}
+
+.is-wip-exceeded .wip-trigger-btn {
+  color: #bf2600;
+  background: rgba(222, 53, 11, 0.12);
+}
+
+.empty-column-state {
+  padding: 20px 10px;
+  text-align: center;
+  border: 1px dashed #dfe1e6;
+  border-radius: 6px;
+  margin: 4px 0 8px;
+}
+
+.quick-add-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5e6c84;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover {
+    background: rgba(9, 30, 66, 0.07);
+    color: #172b4d;
   }
 }
 

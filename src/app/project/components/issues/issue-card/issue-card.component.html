@@ -4,14 +4,24 @@
     role="group"
     tabindex="0"
     [class.is-grabbed]="isGrabbed"
+    [class.is-compact]="density === 'compact'"
+    [class.is-selected]="isSelected"
     [attr.data-issue-id]="issue.id"
     [attr.aria-label]="cardAriaLabel"
     aria-describedby="board-dnd-instructions"
-    (click)="openIssueModal(issue.id)"
+    (click)="onCardClick($event)"
     (mouseenter)="preloadIssueModal()"
-    (focus)="preloadIssueModal()"
+    (focus)="onCardFocus()"
     (keydown)="onCardKeydown($event)">
-    <div class="flex items-start justify-between gap-1 pb-2">
+    <div class="flex items-start justify-between gap-1 pb-1.5">
+      @if (selectMode || isSelected) {
+        <input
+          type="checkbox"
+          class="mt-1 mr-1.5 w-4 h-4 accent-[#0747A6] cursor-pointer flex-shrink-0"
+          [checked]="isSelected"
+          [attr.aria-label]="'Select ' + issue.type + '-' + issue.id"
+          (click)="toggleSelectionCheckbox($event)" />
+      }
       <p class="m-0 text-15 text-textDarkest leading-snug flex-1 min-w-0 break-words">
         {{ issue.title }}
       </p>
@@ -56,12 +66,42 @@
       </div>
     }
 
+    @if (density !== 'compact' && (issue.labels?.length || issue.dueDate)) {
+      <div class="flex flex-wrap items-center gap-1 pb-2">
+        @for (label of issue.labels || []; track label.id) {
+          <span
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border border-borderLightest bg-backgroundLightest text-textDark">
+            <span class="w-2 h-2 rounded-full" [style.backgroundColor]="label.color" aria-hidden="true"></span>
+            <span>{{ label.name }}</span>
+          </span>
+        }
+        @if (issue.dueDate) {
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold"
+            [class.bg-red-100]="isOverdue"
+            [class.text-red-800]="isOverdue"
+            [class.bg-backgroundLight]="!isOverdue"
+            [class.text-textDark]="!isOverdue">
+            Due {{ issue.dueDate }}
+          </span>
+        }
+      </div>
+    }
+
+    @if (density !== 'compact' && descriptionPreview) {
+      <p
+        class="card-preview m-0 pb-2 text-xs text-textMedium truncate"
+        [title]="descriptionPreview">
+        {{ descriptionPreview }}
+      </p>
+    }
+
     <div class="flex items-center justify-between pt-1">
       <div class="flex items-center ml-1 min-w-0">
         @for (user of assignees; track user.id) {
           <j-avatar
             [className]="'shadow-outline-white -ml-1'"
-            [size]="24"
+            [size]="density === 'compact' ? 20 : 24"
             nz-tooltip
             [nzTooltipMouseEnterDelay]="0.3"
             nzTooltipTitle="Assignee: {{ user.name }}"
@@ -72,6 +112,13 @@
         <span [class.ml-3]="assignees?.length" class="uppercase text-xs text-textMedium font-medium">
           {{ issue.type }}-{{ issue.id }}
         </span>
+        @if (isRecentlyUpdated) {
+          <span
+            class="ml-1.5 inline-block w-2 h-2 rounded-full bg-blue-600"
+            nz-tooltip
+            nzTooltipTitle="Recently updated"
+            aria-label="Recently updated"></span>
+        }
       </div>
       <div class="flex items-center flex-shrink-0">
         <svg-icon

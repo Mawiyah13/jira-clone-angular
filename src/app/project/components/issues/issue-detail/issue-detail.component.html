@@ -41,7 +41,7 @@
     <div class="issue-detail-body pb-12">
       <div class="issue-detail-grid">
         <div class="issue-detail-main">
-          <issue-title [issue]="issue"></issue-title>
+          <issue-title [issue]="issue" [autoFocusTitle]="autoFocusTitle"></issue-title>
           <div class="pt-4 pb-2 text-15 font-medium">Description</div>
           <issue-description [issue]="issue"></issue-description>
         </div>
@@ -51,6 +51,57 @@
           <issue-reporter [issue]="issue" [users]="projectQuery.users$ | async"></issue-reporter>
           <issue-assignees [issue]="issue" [users]="projectQuery.users$ | async"></issue-assignees>
           <issue-priority [issue]="issue"></issue-priority>
+
+          <div class="mt-4 pt-3 border-t border-borderLightest">
+            <label for="issue-due-date" class="block uppercase text-textMedium text-xs font-semibold mb-1.5">
+              Due Date
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="issue-due-date"
+                type="date"
+                class="form-input py-1.5 text-sm flex-1 min-w-0"
+                [value]="issue.dueDate || ''"
+                (change)="updateDueDate($any($event.target).value)" />
+              @if (issue.dueDate) {
+                <button
+                  type="button"
+                  class="px-2 py-1 text-xs rounded border border-borderLight text-textMedium hover:bg-backgroundLight cursor-pointer"
+                  aria-label="Clear due date"
+                  (click)="updateDueDate('')">
+                  Clear
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-borderLightest">
+            <div class="uppercase text-textMedium text-xs font-semibold mb-2">
+              Labels
+            </div>
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Toggle issue labels">
+              @for (label of availableLabels; track label.id) {
+                <button
+                  type="button"
+                  class="px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5"
+                  [class.bg-backgroundDarkPrimary]="isLabelActive(label.id)"
+                  [class.text-white]="isLabelActive(label.id)"
+                  [class.border-transparent]="isLabelActive(label.id)"
+                  [class.bg-backgroundLight]="!isLabelActive(label.id)"
+                  [class.text-textDark]="!isLabelActive(label.id)"
+                  [class.border-borderLight]="!isLabelActive(label.id)"
+                  [attr.aria-pressed]="isLabelActive(label.id)"
+                  (click)="toggleLabel(label)">
+                  <span
+                    class="w-2 h-2 rounded-full inline-block flex-shrink-0"
+                    [style.backgroundColor]="isLabelActive(label.id) ? '#ffffff' : label.color"
+                    aria-hidden="true"></span>
+                  <span>{{ label.name }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
           <div class="mt-4 pt-3 leading-loose border-t border-borderLightest text-textMedium text-13">
             <div>Created - {{ issue.createdAt | date:'medium' }}</div>
             <div>Updated - {{ issue.updatedAt | date:'medium' }}</div>
@@ -60,6 +111,33 @@
         <div class="issue-detail-comments">
           <div class="pt-4 pb-2 text-15 font-medium">Comments</div>
           <issue-comments [issue]="issue"></issue-comments>
+
+          <div class="mt-6 pt-4 border-t border-borderLightest">
+            <button
+              type="button"
+              class="flex items-center gap-2 text-sm font-semibold text-textDark bg-transparent border-0 p-0 cursor-pointer"
+              [attr.aria-expanded]="activityExpanded"
+              (click)="activityExpanded = !activityExpanded">
+              <span>Activity Timeline ({{ issue.activity?.length || 0 }})</span>
+              <span class="text-xs text-textMedium">{{ activityExpanded ? 'Hide' : 'Show' }}</span>
+            </button>
+            @if (activityExpanded) {
+              @if (issue.activity?.length) {
+                <ol class="mt-3 space-y-2 pl-4 border-l-2 border-borderLight list-none m-0">
+                  @for (act of issue.activity; track act.id) {
+                    <li class="text-xs text-textDark flex flex-wrap items-baseline justify-between gap-2">
+                      <span>{{ act.summary }}</span>
+                      <time class="text-textMedium">{{ act.timestamp | date:'short' }}</time>
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="mt-2 text-xs text-textMedium m-0">
+                  No local edits recorded on this issue yet.
+                </p>
+              }
+            }
+          </div>
         </div>
       </div>
     </div>

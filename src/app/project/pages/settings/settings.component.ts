@@ -80,4 +80,39 @@ export class SettingsComponent implements OnInit {
   cancel() {
     this._router.navigate(['/']);
   }
+
+  exportBoardJson(): void {
+    const json = this._projectService.exportProjectJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jira-clone-board-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this._notification.create('success', 'Board exported as JSON.', '');
+  }
+
+  onImportFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = this._projectService.importProjectJson(String(reader.result || ''));
+      if (result.ok) {
+        this._notification.create('success', 'Board JSON imported.', '');
+      } else {
+        this._notification.create('error', result.error || 'Invalid board JSON.', '');
+      }
+    };
+    reader.readAsText(file);
+    input.value = '';
+  }
+
+  resetDemoData(): void {
+    this._projectService.resetDemoData();
+  }
 }

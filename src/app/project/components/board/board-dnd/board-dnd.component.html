@@ -3,42 +3,129 @@
 </p>
 
 <!-- Mobile sticky column tab strip (<640px) -->
-<div
-  class="board-column-tabs sm:hidden"
-  role="tablist"
-  aria-label="Board columns">
-  @for (status of issueStatuses; track status; let idx = $index) {
-    <button
-      type="button"
-      role="tab"
-      [attr.aria-selected]="activeStatus === status"
-      class="board-column-tab"
-      [class.is-active]="activeStatus === status"
-      (click)="selectStatusTab(status, idx)">
-      <span>{{ shortStatusLabel[status] }}</span>
-      <span class="tab-count">{{ statusCounts[status] }}</span>
-    </button>
-  }
-</div>
+@if (swimlane === 'none') {
+  <div
+    class="board-column-tabs sm:hidden"
+    role="tablist"
+    aria-label="Board columns">
+    @for (status of issueStatuses; track status; let idx = $index) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeStatus === status"
+        class="board-column-tab"
+        [class.is-active]="activeStatus === status"
+        [class.is-wip]="isWipExceeded(status)"
+        (click)="selectStatusTab(status, idx)">
+        <span>{{ shortStatusLabel[status] }}</span>
+        <span class="tab-count" [class.is-warning]="isWipExceeded(status)">{{ statusCounts[status] }}</span>
+      </button>
+    }
+  </div>
 
-<div
-  #columnsStrip
-  cdkScrollable
-  cdkDropListGroup
-  (scroll)="onColumnsScroll()"
-  class="board-columns mt-2 sm:mt-6">
-  @for (status of issueStatuses; track status) {
-    <div
-      class="board-dnd-list"
-      board-dnd-list
-      [status]="status"
-      [currentUserId]="authQuery.userId$ | async"
-      [issues$]="projectQuery.issueByStatusSorted$(status)"
-      [grabbedIssueId]="grabbedIssueId"
-      (keyboardGrab)="onKeyboardGrab($event)"
-      (keyboardDrop)="onKeyboardDrop($event)"
-      (keyboardCancel)="onKeyboardCancel($event)"
-      (keyboardArrow)="onKeyboardArrow($event)">
+  <div
+    #columnsStrip
+    cdkScrollable
+    cdkDropListGroup
+    (scroll)="onColumnsScroll()"
+    class="board-columns mt-2 sm:mt-6">
+    @for (status of issueStatuses; track status) {
+      <div
+        class="board-dnd-list"
+        board-dnd-list
+        [status]="status"
+        [density]="density"
+        [selectMode]="selectMode"
+        [selectedIds]="selectedIds"
+        [currentUserId]="authQuery.userId$ | async"
+        [issues$]="projectQuery.issueByStatusSorted$(status)"
+        [grabbedIssueId]="grabbedIssueId"
+        (keyboardGrab)="onKeyboardGrab($event)"
+        (keyboardDrop)="onKeyboardDrop($event)"
+        (keyboardCancel)="onKeyboardCancel($event)"
+        (keyboardArrow)="onKeyboardArrow($event)">
+      </div>
+    }
+  </div>
+} @else {
+  <!-- Collapsible Swimlanes view -->
+  <div class="mt-4 space-y-4">
+    @for (lane of swimlaneRows; track lane.key) {
+      <section class="border border-borderLightest rounded-md bg-white overflow-hidden" [attr.aria-label]="lane.title + ' swimlane'">
+        <button
+          type="button"
+          class="w-full flex items-center justify-between px-4 py-2.5 bg-backgroundLightest hover:bg-backgroundLight border-0 cursor-pointer text-left"
+          [attr.aria-expanded]="!isLaneCollapsed(lane.key)"
+          (click)="toggleLane(lane.key)">
+          <span class="flex items-center gap-2 font-semibold text-sm text-textDarkest">
+            <span>{{ isLaneCollapsed(lane.key) ? '▸' : '▾' }}</span>
+            @if (lane.avatarUrl) {
+              <j-avatar [avatarUrl]="lane.avatarUrl" [size]="22"></j-avatar>
+            }
+            <span>{{ lane.title }}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs bg-backgroundMedium text-textDark">
+              {{ lane.totalCount }}
+            </span>
+          </span>
+          <span class="text-xs text-textMedium">
+            {{ isLaneCollapsed(lane.key) ? 'Expand' : 'Collapse' }}
+          </span>
+        </button>
+        @if (!isLaneCollapsed(lane.key)) {
+          <div class="board-columns px-3 py-3">
+            @for (status of issueStatuses; track status) {
+              <div class="board-dnd-list p-2 rounded bg-backgroundLightest">
+                <div class="text-xs uppercase font-semibold text-textMedium px-1 pb-2 flex items-center justify-between">
+                  <span>{{ IssueStatusDisplay[status] }}</span>
+                  <span>{{ lane.byStatus[status].length }}</span>
+                </div>
+                @for (issue of lane.byStatus[status]; track issue.id) {
+                  <issue-card
+                    [issue]="issue"
+                    [density]="density"
+                    [selectMode]="selectMode"
+                    [isSelected]="isSelected(issue.id)"
+                    [columnIssueIds]="[]">
+                  </issue-card>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+}
+
+<!-- Floating Multi-select Bulk Actions Bar -->
+@if (selectedIds.length > 0) {
+  <div
+    class="bulk-actions-bar"
+    role="region"
+    aria-label="Bulk issue actions">
+    <span class="font-semibold text-sm">{{ selectedIds.length }} selected</span>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <select
+        aria-label="Move selected issues to column"
+        class="bulk-select"
+        (change)="bulkMoveTo($any($event.target).value); $any($event.target).selectedIndex = 0">
+        <option value="" disabled selected>Move to…</option>
+        @for (st of issueStatuses; track st) {
+          <option [value]="st">{{ IssueStatusDisplay[st] }}</option>
+        }
+      </select>
+      <select
+        aria-label="Set priority for selected issues"
+        class="bulk-select"
+        (change)="bulkSetPriority($any($event.target).value); $any($event.target).selectedIndex = 0">
+        <option value="" disabled selected>Priority…</option>
+        @for (prio of priorities; track prio) {
+          <option [value]="prio">{{ prio }}</option>
+        }
+      </select>
+      <button type="button" class="bulk-btn" (click)="bulkAssignToMe()">Assign me</button>
+      <button type="button" class="bulk-btn is-danger" (click)="bulkDelete()">Delete</button>
+      <button type="button" class="bulk-btn" (click)="clearSelection()">Clear</button>
     </div>
-  }
-</div>
+  </div>
+}
