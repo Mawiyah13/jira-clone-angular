@@ -81,29 +81,41 @@ export class ProjectOverlayService {
   }
 
   async openIssueModal(issueId: string, options?: { focusTitle?: boolean }): Promise<void> {
-    if (this._openIssueId === issueId && this.hasOpenOverlay()) {
+    if (this._openIssueId === issueId) {
       return;
     }
     this._openIssueId = issueId;
-    this._urlSync?.setSelectedIssueParam(issueId);
-    const IssueModalComponent = await this.preloadIssueModal();
-    const ref = this._modalService.create({
-      nzContent: IssueModalComponent,
-      nzWidth: 1040,
-      nzClosable: false,
-      nzFooter: null,
-      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
-      nzClassName: 'j-mobile-sheet-modal',
-      nzData: {
-        issue$: this._projectQuery.issueById$(issueId),
-        issueId,
-        focusTitle: Boolean(options?.focusTitle)
+    try {
+      const IssueModalComponent = await this.preloadIssueModal();
+      if (this._openIssueId !== issueId) {
+        return;
       }
-    });
-    ref.afterClose.subscribe(() => {
-      this._openIssueId = null;
-      this._urlSync?.setSelectedIssueParam(null);
-    });
+      const ref = this._modalService.create({
+        nzContent: IssueModalComponent,
+        nzWidth: 1040,
+        nzClosable: false,
+        nzFooter: null,
+        nzWrapClassName: 'j-mobile-sheet-modal-wrap',
+        nzClassName: 'j-mobile-sheet-modal',
+        nzData: {
+          issue$: this._projectQuery.issueById$(issueId),
+          issueId,
+          focusTitle: Boolean(options?.focusTitle)
+        }
+      });
+      this._urlSync?.setSelectedIssueParam(issueId);
+      ref.afterClose.subscribe(() => {
+        if (this._openIssueId === issueId) {
+          this._openIssueId = null;
+        }
+        this._urlSync?.setSelectedIssueParam(null);
+      });
+    } catch (err) {
+      if (this._openIssueId === issueId) {
+        this._openIssueId = null;
+      }
+      throw err;
+    }
   }
 
   async openSearchDrawer(): Promise<void> {

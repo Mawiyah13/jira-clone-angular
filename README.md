@@ -252,6 +252,29 @@ Inspired by [oldboyxx/jira_clone][oldboyxx] and [Datlyfe/jira_clone][datlyfe].
 
 I reused part of the HTML and CSS code from these projects.
 
+## Lightweight Kanban UX Upgrades (Frontend-Only)
+
+This fork has been enhanced into a responsive, keyboard-first, accessible client-side kanban tracker with zero backend changes:
+
+- **Mobile-first & PWA**: Responsive mobile topbar + off-canvas drawer (`<768px`), horizontal scroll-snapped columns with sticky tab strip (`<640px`), 44px touch targets, dedicated drag handle + mobile "Move to…" bottom sheets, safe-area support, manifest, and offline app-shell Service Worker (`src/sw.js`).
+- **Accessibility (WCAG 2.2 AA)**: Full ARIA landmarks, "Skip to board" link, focus traps in modals/drawers/sheets, `:focus-visible` outlines, keyboard DnD (`Space` grab, arrow keys move, `Space`/`Enter` drop, `Esc` cancel), live announcements, and `prefers-reduced-motion` / `prefers-contrast` support.
+- **Speed & Productivity**:
+  - Command Palette (`Cmd/Ctrl+K`, or mobile topbar button) and `?` Keyboard Shortcuts cheat-sheet (`C` create, `/` filter, `J`/`K` focus cards, `E` edit title, `M` move menu, `A` assign to me, `1-4` priority, `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` undo/redo)
+  - 30-step Undo/Redo + toast recovery, URL-synced filters/selected issue, persisted lexicographic column ranking (`localStorage`), Saved Views chips, column inline `+ Add issue` quick-add, Shift/Cmd-click & mobile Select-mode bulk actions, collapsible Swimlanes (`Assignee` / `Priority`), column WIP limits, Compact/Comfortable density, due dates, labels, autosaved description/comment drafts, per-issue Activity Timeline, JSON Export/Import backup, and Light/Dark/System themes with no-flash paint init.
+
+### Running Quality Checks
+
+```bash
+npm run build         # Production build into dist/
+npm run lint          # ESLint check
+npm run typecheck     # Strict TypeScript check
+npm test              # Vitest unit tests
+npm run a11y          # Playwright + @axe-core/playwright WCAG checks (Light + Dark)
+npm run e2e           # Playwright E2E across Chromium & mobile WebKit
+npm run lighthouse    # Lighthouse mobile + desktop runner on built dist/
+npm run build:analyze # Build with bundle stats JSON
+```
+
 ## License
 
 Feel free to use my code on your project. It would be great if you put a reference to this repository.

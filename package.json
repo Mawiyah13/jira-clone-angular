@@ -10,8 +10,9 @@
     "test-cover": "vitest run --coverage",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix=true",
-    "e2e": "ng e2e",
-    "a11y": "playwright test -c e2e/playwright.config.ts a11y.spec.ts",
+    "e2e": "playwright test -c e2e/playwright.config.ts e2e.spec.ts",
+    "a11y": "playwright test -c e2e/playwright.config.ts a11y.spec.ts --project=chromium",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "lighthouse": "node e2e/lighthouse-runner.mjs",
     "build:analyze": "ng build --stats-json"
   },

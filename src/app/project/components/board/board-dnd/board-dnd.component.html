@@ -2,8 +2,29 @@
   Keyboard drag and drop: focus an issue card and press Enter to open, or press Space to grab, arrow keys to move within or between columns, Space or Enter to drop, Escape to cancel.
 </p>
 
-<!-- Mobile sticky column tab strip (<640px) -->
-@if (swimlane === 'none') {
+@if (projectQuery.error$ | async) {
+  <div class="mt-6 p-6 rounded-md border border-red-300 bg-red-100 text-red-900" role="alert">
+    <h2 class="text-base font-semibold m-0 mb-1">Unable to load board data</h2>
+    <p class="text-sm m-0 mb-3">Check local assets or reset cached workspace state and try again.</p>
+    <button
+      type="button"
+      class="px-3 py-2 rounded bg-primary text-white text-sm font-semibold border-0 cursor-pointer"
+      (click)="retryLoad()">
+      Retry
+    </button>
+  </div>
+} @else if (!hasLoadedProject) {
+  <div class="board-columns mt-4 sm:mt-6" aria-label="Loading board">
+    @for (col of skeletonCols; track col) {
+      <div class="board-dnd-list p-3 space-y-2.5">
+        <div class="h-4 w-28 rounded bg-backgroundMedium animate-pulse"></div>
+        <div class="h-20 rounded bg-white opacity-70 animate-pulse"></div>
+        <div class="h-20 rounded bg-white opacity-70 animate-pulse"></div>
+        <div class="h-16 rounded bg-white opacity-70 animate-pulse"></div>
+      </div>
+    }
+  </div>
+} @else if (swimlane === 'none') {
   <div
     class="board-column-tabs sm:hidden"
     role="tablist"

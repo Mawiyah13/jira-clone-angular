@@ -84,6 +84,8 @@ export class BoardDndComponent implements OnInit {
   selectMode = false;
   selectedIds: string[] = [];
   swimlaneRows: SwimlaneRow[] = [];
+  hasLoadedProject = false;
+  skeletonCols = [1, 2, 3, 4];
 
   grabbedIssueId: string | null = null;
   private _grabOriginSnapshots: IssueSnapshot[] | null = null;
@@ -110,6 +112,11 @@ export class BoardDndComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.projectQuery.all$.pipe(untilDestroyed(this)).subscribe((project) => {
+      this.hasLoadedProject = Boolean(project?.id);
+      this._cdr.markForCheck();
+    });
+
     combineLatest([
       this.projectQuery.issues$,
       this.projectQuery.users$,
@@ -226,6 +233,10 @@ export class BoardDndComponent implements OnInit {
 
   clearSelection(): void {
     this._prefs?.toggleSelectMode(false);
+  }
+
+  retryLoad(): void {
+    this._projectService.getProject();
   }
 
   selectStatusTab(status: IssueStatus, index: number): void {

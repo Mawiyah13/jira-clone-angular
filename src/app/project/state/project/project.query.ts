@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class ProjectQuery extends Query<ProjectState> {
   isLoading$ = this.selectLoading();
+  error$ = this.selectError();
   all$ = this.select();
   issues$ = this.select('issues');
   users$ = this.select('users');

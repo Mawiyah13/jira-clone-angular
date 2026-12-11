@@ -56,7 +56,14 @@ export class RankUtil {
         return prefix + ALPHABET[mid];
       }
       prefix += a[i] ?? '0';
-      return prefix + MID_CHAR;
+      for (let j = i + 1; ; j++) {
+        const tailA = j < a.length ? ALPHABET.indexOf(a[j]) : 0;
+        if (tailA < BASE - 1) {
+          const mid = Math.floor((tailA + BASE) / 2);
+          return prefix + ALPHABET[mid];
+        }
+        prefix += a[j] ?? 'z';
+      }
     }
 
     return a + MID_CHAR;

@@ -173,3 +173,31 @@ All notable frontend improvements are documented here per phase. No backend code
 - **Known issues**:
   - `@storybook/angular` builder is not installed in `package.json` to keep dev dependencies/repo lean; CSF3 stories are included in `src/stories/` with local type shims so linting and builds stay clean.
   - Phase 6 will add loading skeletons/global error toast with "Copy debug info", strict TypeScript audit, expanded unit & Chromium/WebKit E2E tests, and README documentation.
+
+---
+
+## Phase 6 — Robustness and Code Quality (2026-12-11)
+
+- **What changed**:
+  - Added `GlobalErrorHandler` (`src/app/core/services/global-error-handler.ts`) wired in `src/main.ts` to catch unhandled runtime errors and surface a friendly toast with a **Copy debug info** clipboard action.
+  - Added `error$` selector to `ProjectQuery`, and loading skeleton columns plus error retry alert in `BoardDndComponent`.
+  - Fixed a subtle lexicographic carry edge case in `RankUtil.between` (when adjacent prefix digits differ by 1) and fixed a synchronous re-entrant modal creation race in `ProjectOverlayService.openIssueModal`.
+  - Enabled `noImplicitAny`, `strictBindCallApply`, `strictFunctionTypes`, and `noImplicitReturns` in `tsconfig.json` and typed `quillConfiguration`.
+  - Added Vitest unit tests (`rank.spec.ts`, `local-storage-persistence.service.spec.ts`, `undo-toast.service.spec.ts`, `filter.service.spec.ts`, `project.service.expanded.spec.ts`) covering ranking, pre-change schema migration, undo/redo, bulk actions, WIP limits, activity timeline, and JSON export/import.
+  - Added cross-browser Playwright E2E suite (`e2e/playwright/e2e.spec.ts`) configured for **Chromium desktop** and **WebKit mobile (375x812)** covering create, inline edit, pointer DnD, keyboard DnD, Move-to menu/bottom sheet, URL-synced filters, Undo toast, Dark theme toggle + reload, Command Palette, and mobile drawer navigation.
+  - Updated `package.json` scripts (`lint`, `typecheck`, `test`, `e2e`, `a11y`, `lighthouse`, `build:analyze`) and documented features, shortcuts, and checks in `README.md`.
+- **Files touched**:
+  - `package.json`, `tsconfig.json`, `README.md`, `e2e/playwright.config.ts`, `e2e/playwright/e2e.spec.ts` (new)
+  - `src/main.ts`, `src/app/core/services/global-error-handler.ts` (new)
+  - `src/app/project/config/editor.ts`, `src/app/project/utils/rank.ts`, `src/app/project/services/project-overlay.service.ts`
+  - `src/app/project/state/project/project.query.ts`, `src/app/project/components/board/board-dnd/board-dnd.component.*`
+  - `src/app/project/utils/rank.spec.ts`, `src/app/project/services/{local-storage-persistence.service.spec.ts,undo-toast.service.spec.ts}`, `src/app/project/state/{filter/filter.service.spec.ts,project/project.service.expanded.spec.ts}` (new)
+- **How verified**:
+  - `npm run build` (initial `640.66 kB` raw / `157.73 kB` transfer vs `1.15 MB` / `276.63 kB` baseline), `npm run lint` (0 errors), `npm run typecheck` (0 errors under `noImplicitAny`), `npm test` (24 files / 48 tests passed).
+  - `npm run a11y`: 8/8 Light + Dark Playwright axe checks passed (0 serious/critical violations).
+  - `npm run e2e`: 14/14 Chromium desktop + WebKit 375px mobile tests passed.
+  - Final screenshots captured at `375px` (Light & Dark), `768px`, and `1440px` (`overflowX: false`, 0 new external network hosts).
+  - Final `npm run lighthouse`: `board-mobile` Perf `51` / A11y `100` / BP `100` / SEO `100`; `board-desktop` Perf `69` / A11y `100` / BP `100` / SEO `100`; `issue-mobile` Perf `46` / A11y `100` / BP `100` / SEO `100`; `issue-desktop` Perf `56` / A11y `96` / BP `100` / SEO `100`.
+- **Known limitations**:
+  - Mobile `board` Lighthouse Performance stays below `90` under 4x CPU throttling (`51`, up from `36` baseline, while FCP improved `8.6 s -> 0.7 s` and LCP `11.3 s -> 5.5 s`) due to Angular 20 + `ng-zorro-antd` + `@angular/cdk/drag-drop` client bootstrap and ng-zorro stylesheet parse cost; `/project/issue/2021` embeds large external animated GIFs in demo JSON (`project.json`), limiting mobile LCP (`48.0 s`).
+  - Browser unit/UI interaction does not connect to a live backend or real multi-user WebSocket sync (all data stays in client `localStorage` + static demo JSON).
