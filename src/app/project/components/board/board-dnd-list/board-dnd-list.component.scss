@@ -1,5 +1,5 @@
 .status-list {
-  @apply mr-2 flex flex-col h-full rounded-sm bg-backgroundLightest flex-shrink-0;
+  @apply flex flex-col h-full rounded-sm bg-backgroundLightest flex-shrink-0;
   padding-bottom: 20px;
 
   .cdk-drop-list-dragging {

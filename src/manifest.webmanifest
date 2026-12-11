@@ -1,0 +1,24 @@
+{
+  "name": "Angular Jira Clone",
+  "short_name": "Jira Clone",
+  "description": "Lightweight, fast, mobile-first kanban and issue tracker.",
+  "start_url": "/project/board",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0747A6",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

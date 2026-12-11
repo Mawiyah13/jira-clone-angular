@@ -1,21 +1,40 @@
-<nz-select class="w-full"
-  [formControl]="control"
-  nzMode="multiple"
-  [nzCustomTemplate]="assigneesSelectedTmpl"
-  [nzNotFoundContent]="noUserFoundTmpl"
-  nzNoAnimation>
-  @for (user of users; track user) {
-    <nz-option nzCustomContent
-      [nzValue]="user.id"
-      [nzLabel]="user.name">
-      <j-user [user]="user"></j-user>
-    </nz-option>
-  }
-</nz-select>
-<ng-template #assigneesSelectedTmpl
-  let-selected>
-  <j-user [user]="getUser(selected.nzValue)"></j-user>
-</ng-template>
-<ng-template #noUserFoundTmpl>
-  No user found.
-</ng-template>
+@if (viewport?.isPhone) {
+  <button
+    type="button"
+    id="create-issue-assignees"
+    class="mobile-select-trigger"
+    aria-haspopup="dialog"
+    (click)="openMobileSheet()">
+    <span class="flex flex-wrap items-center gap-2 min-w-0">
+      @if (selectedUsers.length) {
+        @for (u of selectedUsers; track u.id) {
+          <j-user [user]="u"></j-user>
+        }
+      } @else {
+        <span class="text-textMedium text-15">Select assignees</span>
+      }
+    </span>
+    <svg-icon name="chevron-down" [size]="18" class="text-textMedium flex-shrink-0"></svg-icon>
+  </button>
+} @else {
+  <nz-select
+    class="w-full"
+    nzId="create-issue-assignees"
+    [formControl]="control"
+    nzMode="multiple"
+    [nzCustomTemplate]="assigneesSelectedTmpl"
+    [nzNotFoundContent]="noUserFoundTmpl"
+    nzNoAnimation>
+    @for (user of users; track user) {
+      <nz-option nzCustomContent [nzValue]="user.id" [nzLabel]="user.name">
+        <j-user [user]="user"></j-user>
+      </nz-option>
+    }
+  </nz-select>
+  <ng-template #assigneesSelectedTmpl let-selected>
+    <j-user [user]="getUser(selected.nzValue)"></j-user>
+  </ng-template>
+  <ng-template #noUserFoundTmpl>
+    No user found.
+  </ng-template>
+}

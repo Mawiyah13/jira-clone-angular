@@ -12,6 +12,14 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+html,
+body {
+  height: 100%;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+}
+
 .pre-bootstrapping-container {
   @apply w-full h-full relative;
   .pre-bootstrapping-spinner {
@@ -19,5 +27,88 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+  }
+}
+
+.j-bottom-sheet-backdrop {
+  background: rgba(9, 30, 66, 0.54);
+  backdrop-filter: blur(2px);
+}
+
+.j-bottom-sheet-overlay-panel {
+  max-width: 100vw !important;
+  width: 100%;
+}
+
+/* Mobile-first full-screen sheet overrides for ng-zorro modals & drawers */
+@media (max-width: 639.98px) {
+  .ant-modal-wrap.j-mobile-sheet-modal-wrap {
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  .ant-modal.j-mobile-sheet-modal {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    top: 0 !important;
+    padding: 0 !important;
+    height: 100dvh;
+
+    .ant-modal-content {
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0 !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ant-modal-body {
+      padding: 0 !important;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+  }
+
+  .ant-drawer.j-mobile-fullscreen-drawer .ant-drawer-content-wrapper {
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  .ant-drawer.j-mobile-fullscreen-drawer .ant-drawer-body {
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: hidden;
+  }
+
+  /* Prevent iOS auto-zoom on form inputs (<16px) without shrinking larger headings */
+  input,
+  select,
+  textarea:not(.textarea-inline-control),
+  .form-input,
+  .ant-select-selection-search-input {
+    font-size: 16px !important;
+  }
+}
+
+.mobile-select-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #dfe1e6;
+  background: #f4f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background: #ebecf0;
   }
 }

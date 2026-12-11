@@ -1,0 +1,69 @@
+<div
+  #sheetPanel
+  class="bottom-sheet-panel"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="headingId"
+  tabindex="-1"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true">
+  <div class="bottom-sheet-handle-wrap" aria-hidden="true">
+    <div class="bottom-sheet-handle"></div>
+  </div>
+  <div class="bottom-sheet-header">
+    <h2 [id]="headingId" class="bottom-sheet-title">{{ title }}</h2>
+    <button
+      type="button"
+      class="bottom-sheet-close"
+      aria-label="Close"
+      (click)="close()">
+      <svg-icon name="times" [size]="20"></svg-icon>
+    </button>
+  </div>
+  <div class="bottom-sheet-body">
+    @if (data.mode === 'select') {
+      <ul class="bottom-sheet-list" [attr.role]="data.config.multiple ? 'listbox' : 'menu'">
+        @for (opt of data.config.options; track opt.value) {
+          <li>
+            <button
+              type="button"
+              class="bottom-sheet-option"
+              [class.is-selected]="isOptionSelected(opt)"
+              [disabled]="opt.disabled"
+              (click)="onOptionClick(opt)">
+              @if (opt.avatarUrl) {
+                <j-avatar [avatarUrl]="opt.avatarUrl" [size]="28" class="mr-3 flex-shrink-0"></j-avatar>
+              }
+              @if (opt.icon) {
+                <svg-icon
+                  [name]="opt.icon"
+                  [size]="20"
+                  [style.color]="opt.iconColor || null"
+                  class="mr-3 flex-shrink-0">
+                </svg-icon>
+              }
+              <span class="flex-1 text-left">
+                <span class="block text-15 font-medium text-textDarkest">{{ opt.label }}</span>
+                @if (opt.subtitle) {
+                  <span class="block text-xs text-textMedium">{{ opt.subtitle }}</span>
+                }
+              </span>
+              @if (isOptionSelected(opt)) {
+                <svg-icon name="check" [size]="18" class="ml-2 text-textLink flex-shrink-0"></svg-icon>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+      @if (data.config.multiple) {
+        <div class="pt-3">
+          <button type="button" class="bottom-sheet-done-btn" (click)="close()">
+            Done
+          </button>
+        </div>
+      }
+    } @else {
+      <ng-container *ngTemplateOutlet="data.config.template; context: data.config.context || {}"></ng-container>
+    }
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { UntypedFormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
@@ -11,25 +11,40 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
 import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
 import { AsyncPipe } from '@angular/common';
 import { InputComponent } from '../../../../jira-control/input/input.component';
+import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
+import { BottomSheetService } from '../../../../jira-control/bottom-sheet/bottom-sheet.service';
 
 @Component({
-    selector: 'board-filter',
-    templateUrl: './board-filter.component.html',
-    styleUrls: ['./board-filter.component.scss'],
-    imports: [ReactiveFormsModule, FormsModule, InputComponent, NzTooltipDirective, AvatarComponent, ButtonComponent, AsyncPipe]
+  selector: 'board-filter',
+  templateUrl: './board-filter.component.html',
+  styleUrls: ['./board-filter.component.scss'],
+  imports: [
+    ReactiveFormsModule,
+    FormsModule,
+    InputComponent,
+    NzTooltipDirective,
+    AvatarComponent,
+    ButtonComponent,
+    SvgIconComponent,
+    AsyncPipe
+  ]
 })
 @UntilDestroy()
 export class BoardFilterComponent implements OnInit {
+  @ViewChild('filtersSheetTmpl') filtersSheetTmpl!: TemplateRef<unknown>;
+
   searchControl: UntypedFormControl = new UntypedFormControl('');
-  userIds: string[];
+  userIds: string[] = [];
+  onlyMyIssue = false;
+  ignoreResolved = false;
+  users: JUser[] = [];
 
   constructor(
     public projectQuery: ProjectQuery,
     public filterQuery: FilterQuery,
-    public filterService: FilterService
-  ) {
-    this.userIds = [];
-  }
+    public filterService: FilterService,
+    private _bottomSheet: BottomSheetService
+  ) {}
 
   ngOnInit(): void {
     this.searchControl.valueChanges
@@ -38,29 +53,58 @@ export class BoardFilterComponent implements OnInit {
         this.filterService.updateSearchTerm(term);
       });
 
-    this.filterQuery.userIds$.pipe(untilDestroyed(this)).subscribe((userIds) => {
-      this.userIds = userIds;
+    this.filterQuery.all$.pipe(untilDestroyed(this)).subscribe((filter) => {
+      this.userIds = filter.userIds;
+      this.onlyMyIssue = filter.onlyMyIssue;
+      this.ignoreResolved = filter.ignoreResolved;
+    });
+
+    this.projectQuery.users$.pipe(untilDestroyed(this)).subscribe((users) => {
+      this.users = users;
     });
   }
 
-  isUserSelected(user: JUser) {
+  get activeFilterCount(): number {
+    return (
+      this.userIds.length +
+      (this.onlyMyIssue ? 1 : 0) +
+      (this.ignoreResolved ? 1 : 0)
+    );
+  }
+
+  get selectedUsers(): JUser[] {
+    return this.users.filter((u) => this.userIds.includes(u.id));
+  }
+
+  isUserSelected(user: JUser): boolean {
     return this.userIds.includes(user.id);
   }
 
-  ignoreResolvedChanged() {
+  ignoreResolvedChanged(): void {
     this.filterService.toggleIgnoreResolve();
   }
 
-  onlyMyIssueChanged() {
+  onlyMyIssueChanged(): void {
     this.filterService.toggleOnlyMyIssue();
   }
 
-  userChanged(user: JUser) {
+  userChanged(user: JUser): void {
     this.filterService.toggleUserId(user.id);
   }
 
-  resetAll() {
+  resetAll(): void {
     this.searchControl.setValue('');
     this.filterService.resetAll();
+  }
+
+  openFiltersSheet(): void {
+    this._bottomSheet.openTemplate({
+      title: 'Filter issues',
+      template: this.filtersSheetTmpl
+    });
+  }
+
+  closeFiltersSheet(): void {
+    this._bottomSheet.close();
   }
 }

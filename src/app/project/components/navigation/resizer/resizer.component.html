@@ -5,7 +5,10 @@
 
         </div>
     </div>
-    <button class="btn">
+    <button type="button"
+      class="btn"
+      [attr.aria-label]="expanded ? 'Collapse sidebar' : 'Expand sidebar'"
+      [attr.aria-expanded]="expanded">
         <div class="overlay"></div>
         <span class="cursor-pointer fill-current text-white flex-shrink-0 leading-none">
             <svg-icon [name]="icon"

@@ -1,11 +1,63 @@
-.form-action {
-  text-align: right;
+.add-issue-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100dvh;
+
+  @media (min-width: 640px) {
+    padding: 20px 32px;
+    height: auto;
+    max-height: none;
+  }
 }
 
-// Fix ng-zorro select height when using custom templates.
-// The ::after strut (30px) stacks with the custom content div (30px)
-// causing a 60px height. Using flex layout aligns them instead.
-:host ::ng-deep .ant-select-single.ant-select .ant-select-selector .ant-select-selection-item {
+.add-issue-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid #dfe1e6;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  @media (min-width: 640px) {
+    position: static;
+    padding: 8px 0 14px;
+    border-bottom: 0;
+  }
+}
+
+.add-issue-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+
+  @media (min-width: 640px) {
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.add-issue-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #dfe1e6;
+  background: #ffffff;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+
+  @media (min-width: 640px) {
+    position: static;
+    padding: 20px 0 0;
+    border-top: 0;
+  }
 }

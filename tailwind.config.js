@@ -265,7 +265,7 @@ module.exports = {
       auto: 'auto',
       ...theme('spacing'),
       full: '100%',
-      screen: '100vh'
+      screen: '100dvh'
     }),
     inset: {
       '0': '0',
@@ -301,7 +301,7 @@ module.exports = {
     }),
     maxHeight: {
       full: '100%',
-      screen: '100vh'
+      screen: '100dvh'
     },
     maxWidth: {
       xs: '20rem',
@@ -321,7 +321,7 @@ module.exports = {
     minHeight: {
       '0': '0',
       full: '100%',
-      screen: '100vh'
+      screen: '100dvh'
     },
     minWidth: {
       '0': '0',

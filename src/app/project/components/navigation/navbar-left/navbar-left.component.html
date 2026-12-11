@@ -44,7 +44,9 @@
     @for (item of items; track item) {
       <div
         class="item">
-        <div (click)="item.handler()"
+        <button type="button"
+          (click)="item.handler()"
+          [attr.aria-label]="item.tooltip"
           nz-tooltip
           [nzTooltipTitle]="item.tooltip"
           nzTooltipPlacement="right"
@@ -52,18 +54,19 @@
           <i class="text-xl text-white"
             nz-icon
             [nzType]="item.icon"
-          nzTheme="outline"></i>
-        </div>
+            aria-hidden="true"
+            nzTheme="outline"></i>
+        </button>
       </div>
     }
     <div class="flex-auto"></div>
     @if (authQuery.user$ | async; as user) {
-      <div class="item"
-        >
+      <div class="item">
         <div nz-tooltip
           [nzTooltipTitle]="user.name"
           nzTooltipPlacement="right"
-          class="itemIcon">
+          class="itemIcon"
+          [attr.aria-label]="'Signed in as ' + user.name">
           <j-avatar class="flex"
             [avatarUrl]="user.avatarUrl"
             [size]="26">
@@ -72,21 +75,23 @@
       </div>
     }
     <div class="item">
-      <a nz-popover
+      <button type="button"
+        aria-label="About Angular Jira Clone"
+        nz-popover
         nzPopoverPlacement="rightBottom"
         [nzPopoverContent]="aboutPopoverTmpl"
-        nzPopoverTrigger="click">
-        <div nz-tooltip
-          nzTooltipTitle="About"
-          nzTooltipPlacement="right"
-          class="itemIcon">
-          <i class="text-xl text-white"
-            nz-icon
-            nzType="question-circle"
-            nzTheme="fill">
-          </i>
-        </div>
-      </a>
+        nzPopoverTrigger="click"
+        nz-tooltip
+        nzTooltipTitle="About"
+        nzTooltipPlacement="right"
+        class="itemIcon">
+        <i class="text-xl text-white"
+          nz-icon
+          nzType="question-circle"
+          aria-hidden="true"
+          nzTheme="fill">
+        </i>
+      </button>
     </div>
   </div>
 </aside>

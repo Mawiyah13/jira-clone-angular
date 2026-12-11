@@ -1,23 +1,68 @@
 :host {
   @apply flex;
   flex-grow: 1;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .issue-wrap {
-  touch-action: manipulation;
-  cursor: grab;
+  touch-action: pan-y pan-x;
   @apply flex;
   flex-grow: 1;
 }
 
 .issue {
-  @apply flex flex-col rounded-sm bg-white transition-all duration-100 select-none;
+  @apply flex flex-col rounded-sm bg-white transition-all duration-100 select-none cursor-pointer;
   flex-grow: 1;
-  padding: 10px;
+  padding: 10px 12px;
   box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 2px 0px;
 }
 
 .issue:hover {
   @apply bg-backgroundLight;
+}
+
+.card-actions {
+  opacity: 0.72;
+  transition: opacity 120ms ease;
+}
+
+.issue:hover .card-actions,
+.issue:focus-within .card-actions {
+  opacity: 1;
+}
+
+.card-drag-handle,
+.card-move-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5e6c84;
+  cursor: pointer;
+
+  &:hover,
+  &:active {
+    background: rgba(9, 30, 66, 0.08);
+    color: #172b4d;
+  }
+}
+
+.card-drag-handle {
+  touch-action: none;
+  cursor: grab;
+  margin-right: -12px;
+}
+
+@media (hover: none) {
+  .card-actions {
+    opacity: 1;
+  }
+
+  .issue:hover {
+    background-color: #ffffff;
+  }
 }

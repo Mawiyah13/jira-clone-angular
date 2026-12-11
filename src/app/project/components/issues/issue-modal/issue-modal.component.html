@@ -1,9 +1,11 @@
-<div class="px-3">
-    <issue-detail [issue]="issue$ | async"
-                  [isShowFullScreenButton]="true"
-                  [isShowCloseButton]="true"
-                  (onClosed)="closeModal()"
-                  (onOpenIssue)="openIssuePage($event)"
-                  (onDelete)="deleteIssue($event)">
-    </issue-detail>
+<div class="h-full flex flex-col sm:px-3">
+  <issue-detail
+    class="flex-1 min-h-0 flex flex-col"
+    [issue]="issue$ | async"
+    [isShowFullScreenButton]="true"
+    [isShowCloseButton]="true"
+    (onClosed)="closeModal()"
+    (onOpenIssue)="openIssuePage($event)"
+    (onDelete)="deleteIssue($event)">
+  </issue-detail>
 </div>

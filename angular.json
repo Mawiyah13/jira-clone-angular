@@ -46,6 +46,7 @@
             "assets": [
               "src/assets",
               "src/data",
+              "src/manifest.webmanifest",
               {
                 "glob": "_redirects",
                 "input": "src",

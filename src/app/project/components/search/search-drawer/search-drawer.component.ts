@@ -10,6 +10,7 @@ import { map, switchMap, debounceTime, startWith } from 'rxjs/operators';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { IssueModalComponent } from '../../issues/issue-modal/issue-modal.component';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
+import { ButtonComponent } from '../../../../jira-control/button/button.component';
 import { IssueResultComponent } from '../issue-result/issue-result.component';
 import { AsyncPipe } from '@angular/common';
 import { InputComponent } from '../../../../jira-control/input/input.component';
@@ -18,7 +19,7 @@ import { InputComponent } from '../../../../jira-control/input/input.component';
     selector: 'search-drawer',
     templateUrl: './search-drawer.component.html',
     styleUrls: ['./search-drawer.component.scss'],
-    imports: [InputComponent, IssueResultComponent, SvgIconComponent, AsyncPipe]
+    imports: [InputComponent, IssueResultComponent, SvgIconComponent, ButtonComponent, AsyncPipe]
 })
 @UntilDestroy()
 export class SearchDrawerComponent implements OnInit {
@@ -62,6 +63,8 @@ export class SearchDrawerComponent implements OnInit {
       nzWidth: 1040,
       nzClosable: false,
       nzFooter: null,
+      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
+      nzClassName: 'j-mobile-sheet-modal',
       nzData: {
         issue$: this._projectQuery.issueById$(issue.id)
       }

@@ -1,0 +1,82 @@
+.issue-detail-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.issue-detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #ffffff;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  border-bottom: 1px solid #dfe1e6;
+
+  @media (min-width: 640px) {
+    position: static;
+    padding: 16px 0 8px;
+    border-bottom: 0;
+  }
+}
+
+.issue-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+
+  @media (min-width: 640px) {
+    padding: 4px 0 40px;
+    overflow: visible;
+  }
+}
+
+.issue-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 36px;
+    row-gap: 16px;
+    align-items: start;
+  }
+}
+
+.issue-detail-main {
+  order: 1;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    grid-column: 1;
+    grid-row: 1;
+    order: initial;
+  }
+}
+
+.issue-detail-meta {
+  order: 2;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    order: initial;
+  }
+}
+
+.issue-detail-comments {
+  order: 3;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    grid-column: 1;
+    grid-row: 2;
+    order: initial;
+  }
+}

@@ -1,46 +1,190 @@
-<div class="flex items-center mt-6">
-  <form class="w-40 mr-4">
-    <j-input aria-label="search"
+<!-- Mobile filter bar (<640px) -->
+<div class="sm:hidden mt-4 flex flex-col gap-2">
+  <div class="flex items-center gap-2">
+    <form class="flex-1 min-w-0" (submit)="$event.preventDefault()">
+      <j-input
+        aria-label="Filter issues by title"
+        icon="search"
+        placeholder="Filter issues..."
+        [control]="searchControl">
+      </j-input>
+    </form>
+    <button
+      type="button"
+      class="mobile-filter-trigger"
+      [class.has-filters]="activeFilterCount > 0"
+      aria-label="Open filters"
+      (click)="openFiltersSheet()">
+      <svg-icon name="filter" [size]="18"></svg-icon>
+      <span class="text-sm font-medium">Filters</span>
+      @if (activeFilterCount > 0) {
+        <span class="filter-badge">{{ activeFilterCount }}</span>
+      }
+    </button>
+  </div>
+
+  @if (filterQuery.any$ | async) {
+    <div class="flex flex-wrap items-center gap-1.5">
+      @for (user of selectedUsers; track user.id) {
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-label]="'Remove filter ' + user.name"
+          (click)="userChanged(user)">
+          <j-avatar [avatarUrl]="user.avatarUrl" [size]="18"></j-avatar>
+          <span>{{ user.name }}</span>
+          <svg-icon name="times" [size]="14"></svg-icon>
+        </button>
+      }
+      @if (onlyMyIssue) {
+        <button
+          type="button"
+          class="filter-chip"
+          aria-label="Remove Only My Issues filter"
+          (click)="onlyMyIssueChanged()">
+          <span>Only My Issues</span>
+          <svg-icon name="times" [size]="14"></svg-icon>
+        </button>
+      }
+      @if (ignoreResolved) {
+        <button
+          type="button"
+          class="filter-chip"
+          aria-label="Remove Ignore Resolved filter"
+          (click)="ignoreResolvedChanged()">
+          <span>Ignore Resolved</span>
+          <svg-icon name="times" [size]="14"></svg-icon>
+        </button>
+      }
+      <button
+        type="button"
+        class="filter-chip-clear"
+        (click)="resetAll()">
+        Clear all
+      </button>
+    </div>
+  }
+</div>
+
+<!-- Tablet & Desktop filter bar (>=640px) -->
+<div class="hidden sm:flex flex-wrap items-center gap-y-2 gap-x-2 mt-5">
+  <form class="w-44 mr-2" (submit)="$event.preventDefault()">
+    <j-input
+      aria-label="Filter issues by title"
       icon="search"
+      placeholder="Search board..."
       [control]="searchControl">
     </j-input>
   </form>
-  <div class="flex flex-row mr-3">
-    @for (user of projectQuery.users$ | async; track user) {
-      <div
+  <div class="flex flex-row items-center mr-1" role="group" aria-label="Filter by assignee">
+    @for (user of projectQuery.users$ | async; track user.id) {
+      <button
+        type="button"
         class="lift-avatar"
         nz-tooltip
         [nzTooltipPlacement]="'bottom'"
         [class.is-active]="isUserSelected(user)"
-        [nzTooltipTitle]="user.name">
-        <j-avatar class="flex"
+        [attr.aria-pressed]="isUserSelected(user)"
+        [attr.aria-label]="'Filter by ' + user.name"
+        [nzTooltipTitle]="user.name"
+        (click)="userChanged(user)">
+        <j-avatar
+          class="flex"
           className="select-none shadow-outline-white"
           [avatarUrl]="user.avatarUrl"
-          [size]="36"
-          (click)="userChanged(user)">
+          [size]="36">
         </j-avatar>
-      </div>
+      </button>
     }
   </div>
-  <j-button class="ml-3"
+  <j-button
     className="btn-empty"
     [isActive]="filterQuery.onlyMyIssue$ | async"
     (click)="onlyMyIssueChanged()">
     Only My Issues
   </j-button>
-  <j-button class="ml-3"
+  <j-button
     [isActive]="filterQuery.ignoreResolve$ | async"
     (click)="ignoreResolvedChanged()"
     className="btn-empty">
     Ignore Resolved
   </j-button>
   @if (filterQuery.any$ | async) {
-    <div class="ml-3 flex items-center"
-      >
-      <div class="mr-3 w-px bg-backgroundMedium self-stretch"></div>
-      <j-button [className]="'btn-secondary'"
-        (click)="resetAll()">Clear all
+    <div class="flex items-center">
+      <div class="mr-2 w-px h-6 bg-backgroundMedium"></div>
+      <j-button [className]="'btn-secondary'" (click)="resetAll()">
+        Clear all
       </j-button>
     </div>
   }
 </div>
+
+<!-- Mobile Filter Bottom Sheet Template -->
+<ng-template #filtersSheetTmpl>
+  <div class="flex flex-col gap-4">
+    <div>
+      <div class="text-xs font-bold uppercase text-textMedium mb-2">Assignees</div>
+      <div class="flex flex-col gap-1">
+        @for (user of users; track user.id) {
+          <button
+            type="button"
+            class="sheet-filter-row"
+            [class.is-active]="isUserSelected(user)"
+            [attr.aria-pressed]="isUserSelected(user)"
+            (click)="userChanged(user)">
+            <j-avatar [avatarUrl]="user.avatarUrl" [size]="28" class="mr-3"></j-avatar>
+            <span class="flex-1 text-left text-15 font-medium text-textDarkest">{{ user.name }}</span>
+            @if (isUserSelected(user)) {
+              <svg-icon name="check" [size]="18" class="text-textLink"></svg-icon>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="border-t border-borderLightest pt-3">
+      <div class="text-xs font-bold uppercase text-textMedium mb-2">Quick Filters</div>
+      <div class="flex flex-col gap-1">
+        <button
+          type="button"
+          class="sheet-filter-row"
+          [class.is-active]="onlyMyIssue"
+          [attr.aria-pressed]="onlyMyIssue"
+          (click)="onlyMyIssueChanged()">
+          <span class="flex-1 text-left text-15 font-medium text-textDarkest">Only My Issues</span>
+          @if (onlyMyIssue) {
+            <svg-icon name="check" [size]="18" class="text-textLink"></svg-icon>
+          }
+        </button>
+        <button
+          type="button"
+          class="sheet-filter-row"
+          [class.is-active]="ignoreResolved"
+          [attr.aria-pressed]="ignoreResolved"
+          (click)="ignoreResolvedChanged()">
+          <span class="flex-1 text-left text-15 font-medium text-textDarkest">Ignore Resolved</span>
+          @if (ignoreResolved) {
+            <svg-icon name="check" [size]="18" class="text-textLink"></svg-icon>
+          }
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pt-2 border-t border-borderLightest">
+      @if (filterQuery.any$ | async) {
+        <button
+          type="button"
+          class="flex-1 min-h-[44px] rounded bg-backgroundLightest text-textDark font-medium border-0 cursor-pointer"
+          (click)="resetAll()">
+          Clear all
+        </button>
+      }
+      <button
+        type="button"
+        class="flex-1 min-h-[44px] rounded bg-primary text-white font-semibold border-0 cursor-pointer"
+        (click)="closeFiltersSheet()">
+        Done
+      </button>
+    </div>
+  </div>
+</ng-template>

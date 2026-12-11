@@ -6,6 +6,18 @@
   @return $random_range;
 }
 
+:host {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
 .snow {
   $total: 200;
   position: absolute;

@@ -1,7 +1,130 @@
-<div class="w-full h-full flex">
-    <app-navigation [expanded]="expanded" (manualToggle)="manualToggle()"></app-navigation>
-    <div id="content">
-        <router-outlet></router-outlet>
+<div class="project-shell">
+  <!-- Mobile Top App Bar (<768px) -->
+  <header class="mobile-topbar md:hidden">
+    <button
+      #menuTrigger
+      type="button"
+      class="topbar-icon-btn"
+      aria-label="Open navigation menu"
+      [attr.aria-expanded]="mobileDrawerOpen"
+      (click)="openMobileDrawer()">
+      <svg-icon name="menu" [size]="22"></svg-icon>
+    </button>
+
+    <a routerLink="/project/board" class="topbar-brand">
+      <svg class="w-6 h-6 text-textLogo flex-shrink-0" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M15.967 29.362a6.675 6.675 0 0 0 0-9.442l-8.699-8.671-3.957 3.957a1.062 1.062 0 0 0 0 1.5l12.656 12.656zm12.656-14.156L15.967 2.55l-.039.039a6.675 6.675 0 0 0 .028 9.41l8.706 8.667 3.96-3.96a1.062 1.062 0 0 0 0-1.5z" fill="currentColor"></path>
+      </svg>
+      <span class="truncate font-semibold text-base text-white">
+        {{ (projectQuery ? (projectQuery.all$ | async)?.name : '') || 'Angular Jira Clone' }}
+      </span>
+    </a>
+
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="topbar-icon-btn"
+        aria-label="Search issues"
+        (click)="openSearchDrawer()">
+        <i nz-icon nzType="search" nzTheme="outline" class="text-lg" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="topbar-icon-btn"
+        aria-label="Create issue"
+        (click)="openCreateIssueModal()">
+        <i nz-icon nzType="plus" nzTheme="outline" class="text-lg" aria-hidden="true"></i>
+      </button>
     </div>
+  </header>
+
+  <!-- Mobile Off-Canvas Navigation Drawer (<768px) -->
+  @if (mobileDrawerOpen) {
+    <div class="mobile-drawer-overlay md:hidden">
+      <div class="mobile-drawer-backdrop" (click)="closeMobileDrawer()" aria-hidden="true"></div>
+      <nav
+        class="mobile-drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-nav-title"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true">
+        <div class="mobile-drawer-header">
+          <div class="flex items-center gap-3 min-w-0">
+            <j-avatar
+              avatarUrl="https://res.cloudinary.com/dvujyxh7e/image/upload/c_scale,w_256/v1593097745/angular-vietnam-transparent_iwfwxa.png"
+              [name]="'Project'"
+              [rounded]="false"
+              [size]="36">
+            </j-avatar>
+            <div class="min-w-0">
+              <div id="mobile-nav-title" class="font-semibold text-textDarkest text-15 truncate">
+                {{ (projectQuery ? (projectQuery.all$ | async)?.name : '') || 'Angular Jira Clone' }}
+              </div>
+              <div class="text-textMedium text-xs truncate">
+                {{ (projectQuery ? (projectQuery.all$ | async)?.category : '') || 'Software' }} Project
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="mobile-drawer-close"
+            aria-label="Close navigation menu"
+            (click)="closeMobileDrawer()">
+            <svg-icon name="times" [size]="20"></svg-icon>
+          </button>
+        </div>
+
+        <div class="mobile-drawer-links">
+          @for (link of sideBarLinks; track link.name; let idx = $index) {
+            @if (link.url) {
+              <a
+                [routerLink]="link.url"
+                routerLinkActive="is-active"
+                (click)="closeMobileDrawer(false)"
+                class="mobile-nav-link">
+                <svg-icon class="mr-3 flex-shrink-0" [name]="link.icon" [size]="22"></svg-icon>
+                <span class="text-15">{{ link.name }}</span>
+              </a>
+            } @else {
+              <div class="mobile-nav-link is-disabled" aria-disabled="true">
+                <svg-icon class="mr-3 flex-shrink-0" [name]="link.icon" [size]="22"></svg-icon>
+                <span class="text-15">{{ link.name }}</span>
+                <span class="ml-auto text-xs uppercase font-semibold px-2 py-0.5 rounded bg-backgroundMedium text-textDark">
+                  Soon
+                </span>
+              </div>
+            }
+            @if (idx === 1) {
+              <div class="my-3 border-t border-borderLightest"></div>
+            }
+          }
+        </div>
+
+        <div class="mobile-drawer-footer">
+          @if (authQuery && (authQuery.user$ | async); as user) {
+            <div class="flex items-center gap-3 pb-3 mb-3 border-b border-borderLightest">
+              <j-avatar [avatarUrl]="user.avatarUrl" [size]="32"></j-avatar>
+              <div class="text-sm font-medium text-textDarkest truncate">{{ user.name }}</div>
+            </div>
+          }
+          <div class="text-xs text-textMedium">
+            Lightweight Kanban & Issue Tracker
+          </div>
+        </div>
+      </nav>
+    </div>
+  }
+
+  <div class="project-body">
+    <app-navigation
+      class="hidden md:flex flex-shrink-0"
+      [expanded]="expanded"
+      (manualToggle)="manualToggle()">
+    </app-navigation>
+    <main id="content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
 </div>
 <svg-definitions></svg-definitions>

@@ -1,7 +1,9 @@
 $light-blue: rgb(28, 99, 206);
 
 .navbarLeft-content {
-  @apply h-screen w-navbarLeft pt-6 pb-5 flex flex-col bg-primary flex-shrink-0;
+  @apply w-navbarLeft pt-6 pb-5 flex flex-col bg-primary flex-shrink-0;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .logoLink {
@@ -10,7 +12,7 @@ $light-blue: rgb(28, 99, 206);
 
 .item {
   @apply relative w-full flex items-center justify-center;
-  min-height: 42px;
+  min-height: 44px;
 
   .user-profile-photo {
     width: 26px;
@@ -18,7 +20,9 @@ $light-blue: rgb(28, 99, 206);
 }
 
 .itemIcon {
-  @apply w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 select-none transition-colors duration-100 cursor-pointer;
+  @apply rounded-full flex items-center justify-center flex-shrink-0 select-none transition-colors duration-100 cursor-pointer border-0 bg-transparent p-0;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .itemIcon:hover {

@@ -1,46 +1,46 @@
-<div class="flex flex-col w-full h-full py-8 pl-8 pr-6">
+<div class="board-page flex flex-col w-full h-full px-3 py-4 sm:px-6 sm:py-6 lg:py-8 lg:pl-8 lg:pr-6">
     <breadcrumbs [items]="breadcrumbs"></breadcrumbs>
-    <header class="flex justify-between mt-3 text-textDarkest">
-        <div class="text-2xl font-medium">Kanban board</div>
-        <div class="social-links">
+    <header class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mt-3 text-textDarkest">
+        <h1 class="text-xl sm:text-2xl font-medium m-0">Kanban board</h1>
+        <div class="social-links hidden sm:flex flex-wrap items-center gap-2">
             <a href="https://www.buymeacoffee.com/trungvose"
                target="_blank"
                rel="noopener">
-                <j-button className="btn-secondary mr-2"> 🍺 Support
+                <j-button className="btn-secondary"> 🍺 Support
                 </j-button>
             </a>
 
             <a href="https://github.com/trungk18/angular-spotify"
                target="_blank"
                rel="noopener">
-                <j-button className="btn-secondary mr-2"> 🎧 Spotify
+                <j-button className="btn-secondary"> 🎧 Spotify
                 </j-button>
             </a>
 
             <a href="https://tetris.trungk18.com/"
                target="_blank"
                rel="noopener">
-                <j-button className="btn-secondary mr-2"> 🎮 Tetris
+                <j-button className="btn-secondary"> 🎮 Tetris
                 </j-button>
             </a>
 
             <a href="https://jira-storybook.trungk18.com/"
                target="_blank"
                rel="noopener">
-                <j-button className="btn-secondary mr-2"> 📕 Storybook
+                <j-button className="btn-secondary"> 📕 Storybook
                 </j-button>
             </a>
 
             <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fgithub.com%2Ftrungk18%2Fjira-clone-angular&text=Awesome%20Jira%20clone%20app%20built%20with%20Angular%209%20and%20Akita&hashtags=angular,akita,typescript"
                (click)="sendTwitterEventButton()"
                target="_blank"
-               rel="noopener"
-               class="mr-2">
+               rel="noopener">
                 <j-button className="btn-secondary">
                     <div class="flex items-center">
                         <i class="mr-2 text-blue-500"
                            nz-icon
                            nzType="twitter"
+                           aria-hidden="true"
                            nzTheme="outline"></i> Tweet
                     </div>
                 </j-button>

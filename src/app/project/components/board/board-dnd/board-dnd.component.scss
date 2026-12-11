@@ -1,6 +1,105 @@
+.board-column-tabs {
+  position: sticky;
+  top: 56px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #dfe1e6;
+  margin: 10px -12px 0;
+  padding: 6px 12px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    display: none;
+  }
+}
+
+.board-column-tab {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid #dfe1e6;
+  background: #f4f5f7;
+  color: #42526e;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+
+  &.is-active {
+    background: #0747a6;
+    border-color: #0747a6;
+    color: #ffffff;
+
+    .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+  }
+}
+
+.tab-count {
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: #dfe1e6;
+  color: #172b4d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.board-columns {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 16px;
+  margin-left: -12px;
+  margin-right: -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+
+  @media (min-width: 640px) {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  @media (min-width: 1024px) {
+    overflow-x: visible;
+    scroll-snap-type: none;
+    gap: 8px;
+  }
+}
+
 .board-dnd-list {
-  @apply mr-2 flex flex-col  rounded-sm bg-backgroundLightest flex-shrink-0;
-  width: calc(100% / 4 - 8px);
+  @apply flex flex-col rounded-sm bg-backgroundLightest flex-shrink-0;
+  width: 85vw;
   min-height: 400px;
-  min-width: 200px;  
+  scroll-snap-align: center;
+
+  @media (min-width: 640px) {
+    width: calc(50% - 6px);
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 1024px) {
+    width: calc(25% - 6px);
+    flex: 1 1 0%;
+    min-width: 0;
+  }
 }

@@ -16,6 +16,7 @@ export class ButtonComponent {
   @Input() isWorking: boolean;
   @Input() isActive: boolean;
   @Input() disabled: boolean;
+  @Input() ariaLabel: string;
 
   constructor() {}
 

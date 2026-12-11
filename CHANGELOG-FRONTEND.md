@@ -26,3 +26,29 @@ All notable frontend improvements are documented here per phase. No backend code
   - Axe violations on every screen (`button-name`, `label`, `select-name`, `aria-dialog-name`, `aria-command-name`, `region`, `empty-heading`).
   - Mobile Lighthouse Performance is 35–36 (eager Quill `scripts.js`, large CSS, `delay(500)` on issue lookup, unoptimized external media on issue 2021).
   - No client-side persistence (`localStorage`/`IndexedDB`); edits reset on page refresh.
+
+---
+
+## Phase 1 — Responsive / Mobile-First UI (2026-12-11)
+
+- **What changed**:
+  - Added `ViewportService` (`@angular/cdk/layout` `BreakpointObserver`) for phone (`<640px`), `<md` (`<768px`), tablet (`640–1023px`), and desktop (`>=1024px`).
+  - Built reusable CDK Overlay `BottomSheetService` + `BottomSheetComponent` (focus trap, Esc/backdrop close, safe-area inset bottom padding, 48px touch rows) and wired it into all phone dropdowns/selects (`issue-type-select`, `issue-priority-select`, `issue-reporter-select`, `issue-assignees-select`, `issue-status`, `issue-priority`, `issue-type`, `issue-reporter`, `issue-assignees`), card "Move to…" menu, and mobile filters.
+  - Added `<md` sticky mobile top app bar (hamburger, project name, search, create) and off-canvas navigation drawer (backdrop, Esc/backdrop close, `cdkTrapFocus`, focus return, body scroll lock, inline "Soon" pills for unimplemented items).
+  - Refactored board layout: `<640px` horizontally scroll-snapped columns (`85vw`) with sticky scroll-synced column tab strip + live counts; `640–1023px` 2-column layout; `>=1024px` 4-column desktop layout.
+  - Added touch-safe drag-and-drop: dedicated `cdkDragHandle` (`touch-action: none` on handle only), `[cdkDragStartDelay]="{ touch: 250, mouse: 0 }"`, `cdkScrollable` container auto-scroll, and a non-drag "Move to…" menu on every card (`44x44px` tap targets).
+  - Made create-issue modal, issue-detail modal, and search drawer full-screen sheets on phones with sticky header/footer and logical mobile column stacking (Title -> Description -> Metadata -> Comments).
+  - Collapsed mobile filters behind a "Filters" button with active-count badge + removable filter chips.
+  - Added PWA `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `theme-color`, `apple-mobile-web-app-capable`, `viewport-fit=cover`, `100dvh`, `>=16px` mobile inputs to prevent iOS zoom, and fixed `j-snow` horizontal page overflow.
+- **Files touched**:
+  - `angular.json`, `tailwind.config.js`, `src/index.html`, `src/index.prod.html`, `src/styles.scss`, `src/manifest.webmanifest`, `src/assets/icons/icon-192.png`, `src/assets/icons/icon-512.png`
+  - `src/app/app.component.scss`, `src/app/core/snow/snow.component.scss`, `src/app/core/services/viewport.service.ts`
+  - `src/app/jira-control/bottom-sheet/*`, `src/app/jira-control/button/*`, `src/app/jira-control/svg-definitions/svg-definitions.component.html`
+  - `src/app/project/project.component.*`, `src/app/project/components/navigation/**/*`, `src/app/project/pages/board/board.component.html`, `src/app/project/pages/settings/settings.component.html`, `src/app/project/pages/full-issue-detail/full-issue-detail.component.html`
+  - `src/app/project/components/board/**/*`, `src/app/project/components/add-issue-modal/**/*`, `src/app/project/components/issues/**/*`, `src/app/project/components/search/search-drawer/*`
+- **How verified**:
+  - `npm run build` (exit 0), `npm run lint` (exit 0), `npm test` (exit 0, 38/38 passed).
+  - Playwright verification across `320`, `375`, `414`, `768`, `1024`, `1440px`, and `667x375` landscape: `overflowX: false` on all 21 checks, `smallTargets: []` at 375px, mobile drawer Esc close, sticky column tab scroll, "Move to…" bottom sheet, filter bottom sheet + chip, full-screen create-issue/detail/search sheets verified with screenshots.
+- **Known issues**:
+  - Remaining axe-core ARIA/label/contrast issues and keyboard DnD will be resolved in Phase 2.
+  - `delay(500)` on `ProjectQuery.issueById$` and eager Quill bundle will be optimized in Phase 3.

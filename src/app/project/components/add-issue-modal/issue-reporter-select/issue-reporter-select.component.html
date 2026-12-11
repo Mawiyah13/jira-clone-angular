@@ -1,15 +1,33 @@
-<nz-select class="w-full"
-  [formControl]="control"
-  [nzCustomTemplate]="selectedReporterTmpl"
-  nzNoAnimation>
-  @for (user of users; track user) {
-    <nz-option nzCustomContent
-      [nzValue]="user.id">
-      <j-user [user]="user"></j-user>
-    </nz-option>
-  }
-</nz-select>
-<ng-template #selectedReporterTmpl
-  let-selected>
-  <j-user [user]="getUser(selected.nzValue)"></j-user>
-</ng-template>
+@if (viewport?.isPhone) {
+  <button
+    type="button"
+    id="create-issue-reporter"
+    class="mobile-select-trigger"
+    aria-haspopup="dialog"
+    (click)="openMobileSheet()">
+    <span class="flex items-center min-w-0">
+      @if (getUser(control?.value); as selectedUser) {
+        <j-user [user]="selectedUser"></j-user>
+      } @else {
+        <span class="text-textMedium text-15">Select reporter</span>
+      }
+    </span>
+    <svg-icon name="chevron-down" [size]="18" class="text-textMedium"></svg-icon>
+  </button>
+} @else {
+  <nz-select
+    class="w-full"
+    nzId="create-issue-reporter"
+    [formControl]="control"
+    [nzCustomTemplate]="selectedReporterTmpl"
+    nzNoAnimation>
+    @for (user of users; track user) {
+      <nz-option nzCustomContent [nzValue]="user.id">
+        <j-user [user]="user"></j-user>
+      </nz-option>
+    }
+  </nz-select>
+  <ng-template #selectedReporterTmpl let-selected>
+    <j-user [user]="getUser(selected.nzValue)"></j-user>
+  </ng-template>
+}

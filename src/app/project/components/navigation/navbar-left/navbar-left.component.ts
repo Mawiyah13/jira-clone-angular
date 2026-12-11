@@ -37,7 +37,9 @@ export class NavbarLeftComponent implements OnInit {
       nzContent: AddIssueModalComponent,
       nzClosable: false,
       nzFooter: null,
-      nzWidth: 700
+      nzWidth: 700,
+      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
+      nzClassName: 'j-mobile-sheet-modal'
     });
   }
 
@@ -47,7 +49,8 @@ export class NavbarLeftComponent implements OnInit {
       nzTitle: null,
       nzPlacement: 'left',
       nzClosable: false,
-      nzWidth: 500
+      nzWidth: typeof window !== 'undefined' && window.innerWidth < 640 ? '100%' : 500,
+      nzWrapClassName: 'j-mobile-fullscreen-drawer'
     });
   }
 }

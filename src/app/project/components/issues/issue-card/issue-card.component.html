@@ -1,12 +1,47 @@
 <div class="issue-wrap">
-  <div (click)="openIssueModal(issue.id)"
-    class="issue">
-    <p class="pb-3 text-15 text-textDarkest">
-      {{ issue.title }}
-    </p>
-    <div class="flex items-center justify-between">
-      <div class="flex items-center ml-1">
-        @for (user of assignees; track user) {
+  <div class="issue" (click)="openIssueModal(issue.id)">
+    <div class="flex items-start justify-between gap-1 pb-2">
+      <p class="m-0 text-15 text-textDarkest leading-snug flex-1 min-w-0 break-words">
+        {{ issue.title }}
+      </p>
+      <div class="card-actions flex items-center -mr-2 -mt-2 flex-shrink-0" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="card-drag-handle"
+          cdkDragHandle
+          [attr.aria-label]="'Drag ' + issue.type + '-' + issue.id"
+          title="Drag to reorder or move">
+          <svg-icon name="grip" [size]="16" aria-hidden="true"></svg-icon>
+        </button>
+
+        @if (viewport.isPhone) {
+          <button
+            type="button"
+            class="card-move-btn"
+            [attr.aria-label]="'Move ' + issue.type + '-' + issue.id + ' to another status'"
+            title="Move to…"
+            (click)="onMoveButtonClick($event)">
+            <svg-icon name="more" [size]="16" aria-hidden="true"></svg-icon>
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="card-move-btn"
+            nz-dropdown
+            nzTrigger="click"
+            [nzDropdownMenu]="moveMenu"
+            [attr.aria-label]="'Move ' + issue.type + '-' + issue.id + ' to another status'"
+            title="Move to…"
+            (click)="onMoveButtonClick($event)">
+            <svg-icon name="more" [size]="16" aria-hidden="true"></svg-icon>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-1">
+      <div class="flex items-center ml-1 min-w-0">
+        @for (user of assignees; track user.id) {
           <j-avatar
             [className]="'shadow-outline-white -ml-1'"
             [size]="24"
@@ -17,12 +52,13 @@
             [avatarUrl]="user.avatarUrl">
           </j-avatar>
         }
-        <span [class.ml-3]="assignees?.length" class="uppercase">
-          {{issue.type}}-{{issue.id}}
+        <span [class.ml-3]="assignees?.length" class="uppercase text-xs text-textMedium font-medium">
+          {{ issue.type }}-{{ issue.id }}
         </span>
       </div>
-      <div class="flex items-center">
-        <svg-icon class="mr-1 text-textMedium"
+      <div class="flex items-center flex-shrink-0">
+        <svg-icon
+          class="mr-1 text-textMedium"
           [name]="issueTypeIcon"
           nz-tooltip
           [nzTooltipMouseEnterDelay]="0.3"
@@ -31,7 +67,8 @@
           [size]="20">
         </svg-icon>
 
-        <svg-icon [name]="priorityIcon.icon"
+        <svg-icon
+          [name]="priorityIcon.icon"
           nz-tooltip
           [nzTooltipMouseEnterDelay]="0.3"
           [nzTooltipTitle]="priorityIcon.value"
@@ -43,3 +80,17 @@
     </div>
   </div>
 </div>
+
+<nz-dropdown-menu #moveMenu="nzDropdownMenu">
+  <ul nz-menu nzNoAnimation>
+    <li class="px-3 py-1.5 text-xs font-bold uppercase text-textMedium">Move to…</li>
+    @for (status of statuses; track status) {
+      <li
+        nz-menu-item
+        [nzDisabled]="status === issue.status"
+        (click)="moveToStatus(status)">
+        <span class="font-medium text-13">{{ IssueStatusDisplay[status] }}</span>
+      </li>
+    }
+  </ul>
+</nz-dropdown-menu>

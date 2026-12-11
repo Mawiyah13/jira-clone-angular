@@ -1,7 +1,31 @@
-<div class="flex container mt-7"
-  cdkDropListGroup>
+<!-- Mobile sticky column tab strip (<640px) -->
+<div
+  class="board-column-tabs sm:hidden"
+  role="tablist"
+  aria-label="Board columns">
+  @for (status of issueStatuses; track status; let idx = $index) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeStatus === status"
+      class="board-column-tab"
+      [class.is-active]="activeStatus === status"
+      (click)="selectStatusTab(status, idx)">
+      <span>{{ shortStatusLabel[status] }}</span>
+      <span class="tab-count">{{ statusCounts[status] }}</span>
+    </button>
+  }
+</div>
+
+<div
+  #columnsStrip
+  cdkScrollable
+  cdkDropListGroup
+  (scroll)="onColumnsScroll()"
+  class="board-columns mt-2 sm:mt-6">
   @for (status of issueStatuses; track status) {
-    <div class="board-dnd-list"
+    <div
+      class="board-dnd-list"
       board-dnd-list
       [status]="status"
       [currentUserId]="authQuery.userId$ | async"

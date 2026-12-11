@@ -1,52 +1,59 @@
-<div class="mb-10">
-  <j-input [control]="searchControl"
-    containerClassName="flat text-textMedium"
-    icon="search"
-    [iconSize]="26"
-    placeholder="Search issues by summary, description...">
-  </j-input>
+<div class="flex flex-col h-full">
+  <div class="sticky top-0 z-10 bg-white pb-3 mb-4 border-b border-borderLightest flex items-center gap-2">
+    <div class="flex-1 min-w-0">
+      <j-input
+        [control]="searchControl"
+        containerClassName="flat text-textMedium"
+        icon="search"
+        [iconSize]="22"
+        aria-label="Search issues by summary or description"
+        placeholder="Search issues by summary, description...">
+      </j-input>
+    </div>
+    <j-button
+      icon="times"
+      [iconSize]="22"
+      ariaLabel="Close search"
+      className="btn-empty"
+      (click)="closeDrawer()">
+    </j-button>
+  </div>
+
+  <div class="flex-1 min-h-0 overflow-y-auto">
+    @if (hasSearchTermInput) {
+      @if (results$ | async; as results) {
+        @if (results?.length) {
+          <div class="section-title">Issues Result</div>
+          @for (issue of results; track issue.id) {
+            <issue-result (click)="openIssueModal(issue)" [issue]="issue"></issue-result>
+          }
+        } @else {
+          <div class="pt-10 flex flex-col justify-center items-center text-center px-4">
+            <svg-icon [name]="'no-result'" [size]="125"></svg-icon>
+            <div class="pt-8 font-medium text-xl">
+              We couldn't find anything matching your search
+            </div>
+            <div class="pt-2 text-15">Try again with a different term.</div>
+          </div>
+        }
+      }
+    } @else {
+      @if (recentIssues$ | async; as recentIssues) {
+        @if (recentIssues?.length) {
+          <div class="section-title">Recent Issues</div>
+          @for (issue of recentIssues; track issue.id) {
+            <issue-result (click)="openIssueModal(issue)" [issue]="issue"></issue-result>
+          }
+        } @else {
+          <div class="pt-10 flex flex-col justify-center items-center text-center px-4">
+            <svg-icon [name]="'no-result'" [size]="125"></svg-icon>
+            <div class="pt-8 font-medium text-xl">
+              We couldn't find anything matching your search
+            </div>
+            <div class="pt-2 text-15">Try again with a different term.</div>
+          </div>
+        }
+      }
+    }
+  </div>
 </div>
-
-@if (hasSearchTermInput) {
-  @if (results$ | async; as results) {
-    @if (results?.length) {
-      <div class="section-title">Issues Result</div>
-      @for (issue of results; track issue) {
-        <issue-result
-          (click)="openIssueModal(issue)"
-        [issue]="issue"></issue-result>
-      }
-    } @else {
-      <div class="pt-10 flex flex-col justify-center items-center">
-        <svg-icon [name]="'no-result'"
-        [size]="125"></svg-icon>
-        <div class="pt-8 font-medium text-xl">
-          We couldn't find anything matching your search
-        </div>
-        <div class="pt-2 text-15">Try again with a different term.</div>
-      </div>
-    }
-  }
-} @else {
-  @if (recentIssues$ | async; as recentIssues) {
-    @if (recentIssues?.length) {
-      <div class="section-title">Recent Issues</div>
-      @for (issue of recentIssues; track issue) {
-        <issue-result
-          (click)="openIssueModal(issue)"
-        [issue]="issue"></issue-result>
-      }
-    } @else {
-      <div class="pt-10 flex flex-col justify-center items-center">
-        <svg-icon [name]="'no-result'"
-        [size]="125"></svg-icon>
-        <div class="pt-8 font-medium text-xl">
-          We couldn't find anything matching your search
-        </div>
-        <div class="pt-2 text-15">Try again with a different term.</div>
-      </div>
-    }
-  }
-}
-
-
