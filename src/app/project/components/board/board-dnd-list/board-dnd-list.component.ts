@@ -1,5 +1,5 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Optional, Output, ViewEncapsulation } from '@angular/core';
 import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
 import { FilterState } from '@trungk18/project/state/filter/filter.store';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
@@ -8,22 +8,28 @@ import { untilDestroyed, UntilDestroy } from '@ngneat/until-destroy';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
 import * as dateFns from 'date-fns';
 import { IssueUtil } from '@trungk18/project/utils/issue';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { IssueCardComponent } from '../../issues/issue-card/issue-card.component';
 
-
 @Component({
-    // eslint-disable-next-line @angular-eslint/component-selector
-    selector: '[board-dnd-list]',
-    templateUrl: './board-dnd-list.component.html',
-    styleUrls: ['./board-dnd-list.component.scss'],
-    encapsulation: ViewEncapsulation.None,
-    imports: [CdkDropList, IssueCardComponent, CdkDrag]
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: '[board-dnd-list]',
+  templateUrl: './board-dnd-list.component.html',
+  styleUrls: ['./board-dnd-list.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+  imports: [CdkDropList, IssueCardComponent, CdkDrag]
 })
 @UntilDestroy()
 export class BoardDndListComponent implements OnInit {
   @Input() status: IssueStatus;
   @Input() currentUserId: string;
   @Input() issues$: Observable<JIssue[]>;
+  @Input() grabbedIssueId: string | null = null;
+
+  @Output() keyboardGrab = new EventEmitter<JIssue>();
+  @Output() keyboardDrop = new EventEmitter<JIssue>();
+  @Output() keyboardCancel = new EventEmitter<JIssue>();
+  @Output() keyboardArrow = new EventEmitter<{ issue: JIssue; direction: 'up' | 'down' | 'left' | 'right' }>();
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
   IssueStatusDisplay = IssueStatusDisplay;
@@ -33,7 +39,11 @@ export class BoardDndListComponent implements OnInit {
     return this.issues.length;
   }
 
-  constructor(private _projectService: ProjectService, private _filterQuery: FilterQuery) {}
+  constructor(
+    private _projectService: ProjectService,
+    private _filterQuery: FilterQuery,
+    @Optional() private _a11y?: AccessibilityService
+  ) {}
 
   ngOnInit(): void {
     combineLatest([this.issues$, this._filterQuery.all$])
@@ -43,12 +53,15 @@ export class BoardDndListComponent implements OnInit {
       });
   }
 
-  drop(event: CdkDragDrop<JIssue[]>) {
+  drop(event: CdkDragDrop<JIssue[]>): void {
     const newIssue: JIssue = { ...event.item.data };
     const newIssues = [...event.container.data];
     if (event.previousContainer === event.container) {
       moveItemInArray(newIssues, event.previousIndex, event.currentIndex);
       this.updateListPosition(newIssues);
+      this._a11y?.announce(
+        `Moved ${newIssue.type}-${newIssue.id} to ${IssueStatusDisplay[this.status]}, position ${event.currentIndex + 1} of ${newIssues.length}.`
+      );
     } else {
       transferArrayItem(
         event.previousContainer.data,
@@ -56,9 +69,13 @@ export class BoardDndListComponent implements OnInit {
         event.previousIndex,
         event.currentIndex
       );
+      const targetStatus = event.container.id as IssueStatus;
       this.updateListPosition(newIssues);
-      newIssue.status = event.container.id as IssueStatus;
+      newIssue.status = targetStatus;
       this._projectService.updateIssue(newIssue);
+      this._a11y?.announce(
+        `Moved ${newIssue.type}-${newIssue.id} to ${IssueStatusDisplay[targetStatus]}, position ${event.currentIndex + 1} of ${newIssues.length}.`
+      );
     }
   }
 
@@ -81,13 +98,13 @@ export class BoardDndListComponent implements OnInit {
     });
   }
 
-  isDateWithinThreeDaysFromNow(date: string) {
+  isDateWithinThreeDaysFromNow(date: string): boolean {
     const now = new Date();
     const inputDate = new Date(date);
     return dateFns.isAfter(inputDate, dateFns.subDays(now, 3));
   }
 
-  private updateListPosition(newList: JIssue[]) {
+  private updateListPosition(newList: JIssue[]): void {
     newList.forEach((issue, idx) => {
       const newIssueWithNewPosition = { ...issue, listPosition: idx + 1 };
       this._projectService.updateIssue(newIssueWithNewPosition);

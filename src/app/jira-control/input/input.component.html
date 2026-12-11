@@ -2,27 +2,28 @@
   @if (icon) {
     <div
       class="input-icon-container"
+      aria-hidden="true"
       [style.width.px]="iconContainerWidth">
-      <svg-icon [name]="icon"
-        [size]="iconSize">
-      </svg-icon>
+      <svg-icon [name]="icon" [size]="iconSize"></svg-icon>
     </div>
   }
 
-  <input [formControl]="control"
+  <input
+    [formControl]="control"
     [placeholder]="placeholder"
+    [attr.aria-label]="ariaLabel || placeholder || 'Text input'"
     [ngClass]="['input', 'form-input']"
     [style.padding-left.px]="icon ? iconContainerWidth : 0"
     [style.padding-right.px]="isShowClearButton ? iconContainerWidth : 0" />
 
   @if (isShowClearButton) {
-    <div
-      class="input-icon-container right"
-      [style.width.px]="iconContainerWidth">
-      <i nz-icon
-        nzType="close"
-        nzTheme="outline"
-      (click)="clear()"></i>
-    </div>
+    <button
+      type="button"
+      class="input-icon-container right border-0 bg-transparent cursor-pointer"
+      aria-label="Clear input"
+      [style.width.px]="iconContainerWidth"
+      (click)="clear()">
+      <svg-icon name="times" [size]="14" aria-hidden="true"></svg-icon>
+    </button>
   }
 </div>

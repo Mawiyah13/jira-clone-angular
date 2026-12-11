@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Optional, Output, SimpleChanges } from '@angular/core';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NzModalService } from 'ng-zorro-antd/modal';
@@ -12,6 +12,7 @@ import { ProjectQuery } from '@trungk18/project/state/project/project.query';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { IssueUtil } from '@trungk18/project/utils/issue';
 import { ViewportService } from '@trungk18/core/services/viewport.service';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
 import { IssueModalComponent } from '../issue-modal/issue-modal.component';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
@@ -35,6 +36,13 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
 @UntilDestroy()
 export class IssueCardComponent implements OnChanges, OnInit {
   @Input() issue: JIssue;
+  @Input() isGrabbed = false;
+
+  @Output() keyboardGrab = new EventEmitter<JIssue>();
+  @Output() keyboardDrop = new EventEmitter<JIssue>();
+  @Output() keyboardCancel = new EventEmitter<JIssue>();
+  @Output() keyboardArrow = new EventEmitter<{ issue: JIssue; direction: 'up' | 'down' | 'left' | 'right' }>();
+
   assignees: JUser[] = [];
   issueTypeIcon: string;
   priorityIcon: IssuePriorityIcon;
@@ -53,8 +61,17 @@ export class IssueCardComponent implements OnChanges, OnInit {
     private _projectService: ProjectService,
     private _modalService: NzModalService,
     public viewport: ViewportService,
-    private _bottomSheet: BottomSheetService
+    private _bottomSheet: BottomSheetService,
+    @Optional() private _a11y?: AccessibilityService
   ) {}
+
+  get cardAriaLabel(): string {
+    const statusLabel = IssueStatusDisplay[this.issue.status] || this.issue.status;
+    if (this.isGrabbed) {
+      return `Moving ${this.issue.type}-${this.issue.id}: ${this.issue.title}. Use arrow keys to move, Space or Enter to drop, Escape to cancel.`;
+    }
+    return `${this.issue.type}-${this.issue.id}: ${this.issue.title}. Status ${statusLabel}, priority ${this.issue.priority}.`;
+  }
 
   ngOnInit(): void {
     this._projectQuery.users$.pipe(untilDestroyed(this)).subscribe((users) => {
@@ -66,9 +83,56 @@ export class IssueCardComponent implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges): void {
     const issueChange = changes.issue;
-    if (issueChange?.currentValue !== issueChange.previousValue) {
+    if (issueChange && issueChange.currentValue !== issueChange.previousValue) {
       this.issueTypeIcon = IssueUtil.getIssueTypeIcon(this.issue.type);
       this.priorityIcon = IssueUtil.getIssuePriorityIcon(this.issue.priority);
+    }
+  }
+
+  onCardKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target && target.closest('.card-move-btn')) {
+      return;
+    }
+
+    if (this.isGrabbed) {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        this.keyboardDrop.emit(this.issue);
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        this.keyboardCancel.emit(this.issue);
+        return;
+      }
+      const arrowMap: Record<string, 'up' | 'down' | 'left' | 'right'> = {
+        ArrowUp: 'up',
+        ArrowDown: 'down',
+        ArrowLeft: 'left',
+        ArrowRight: 'right'
+      };
+      const direction = arrowMap[event.key];
+      if (direction) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.keyboardArrow.emit({ issue: this.issue, direction });
+      }
+      return;
+    }
+
+    if (event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.keyboardGrab.emit(this.issue);
+      return;
+    }
+
+    if (event.key === 'Enter' && !target?.closest('.card-drag-handle')) {
+      event.preventDefault();
+      this.openIssueModal(this.issue.id);
     }
   }
 
@@ -105,11 +169,14 @@ export class IssueCardComponent implements OnChanges, OnInit {
     if (status === this.issue.status) {
       return;
     }
-    const newPosition = this._projectQuery.lastIssuePosition(status);
+    const newPosition = this._projectQuery.lastIssuePosition(status) + 1;
     this._projectService.updateIssue({
       ...this.issue,
       status,
-      listPosition: newPosition + 1
+      listPosition: newPosition
     });
+    this._a11y?.announce(
+      `Moved ${this.issue.type}-${this.issue.id} to ${IssueStatusDisplay[status]}, position ${newPosition} of ${newPosition}.`
+    );
   }
 }

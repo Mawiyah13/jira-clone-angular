@@ -112,3 +112,57 @@ body {
     background: #ebecf0;
   }
 }
+
+/* Accessibility: Skip link, visible focus rings, reduced motion, high contrast */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #0747a6;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.3);
+  transition: top 120ms ease;
+
+  &:focus,
+  &:focus-visible {
+    top: 12px;
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+*:focus-visible {
+  outline: 2px solid #0052cc;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  *:focus-visible {
+    outline: 3px solid #003380;
+    outline-offset: 2px;
+  }
+
+  .issue,
+  .form-input,
+  .mobile-select-trigger,
+  .board-column-tab {
+    border: 1px solid #172b4d !important;
+  }
+}

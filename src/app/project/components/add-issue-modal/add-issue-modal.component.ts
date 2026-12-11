@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, Optional } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { IssueType, JIssue, IssueStatus, IssuePriority } from '@trungk18/interface/issue';
 import { quillConfiguration } from '@trungk18/project/config/editor';
@@ -12,6 +12,7 @@ import { JUser } from '@trungk18/interface/user';
 import { tap } from 'rxjs/operators';
 import { NoWhitespaceValidator } from '@trungk18/core/validators/no-whitespace.validator';
 import { DateUtil } from '@trungk18/project/utils/date';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { AsyncPipe } from '@angular/common';
 import { IssueAssigneesSelectComponent } from './issue-assignees-select/issue-assignees-select.component';
 import { IssueReporterSelectComponent } from './issue-reporter-select/issue-reporter-select.component';
@@ -28,7 +29,7 @@ import { ButtonComponent } from '../../../jira-control/button/button.component';
     imports: [ButtonComponent, ReactiveFormsModule, IssueTypeSelectComponent, IssuePrioritySelectComponent, AutofocusDirective, QuillEditorComponent, IssueReporterSelectComponent, IssueAssigneesSelectComponent, AsyncPipe]
 })
 @UntilDestroy()
-export class AddIssueModalComponent implements OnInit {
+export class AddIssueModalComponent implements OnInit, AfterViewInit {
   reporterUsers$: Observable<JUser[]>;
   assignees$: Observable<JUser[]>;
   issueForm: UntypedFormGroup;
@@ -42,7 +43,23 @@ export class AddIssueModalComponent implements OnInit {
     private _fb: UntypedFormBuilder,
     private _modalRef: NzModalRef,
     private _projectService: ProjectService,
-    private _projectQuery: ProjectQuery) {}
+    private _projectQuery: ProjectQuery,
+    @Optional() private _el?: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
+  ) {}
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => {
+      this._a11y?.labelModalContainer(this._el?.nativeElement, 'Create issue');
+      this._a11y?.patchQuillA11y(this._el?.nativeElement, 'Issue description');
+    });
+  }
+
+  onEditorCreated(): void {
+    queueMicrotask(() => {
+      this._a11y?.patchQuillA11y(this._el?.nativeElement, 'Issue description');
+    });
+  }
 
   ngOnInit(): void {
     this.initForm();

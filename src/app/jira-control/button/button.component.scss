@@ -88,12 +88,11 @@ $jira-bg: rgb(222, 235, 255);
 
 .btn-empty {
   background: white;
-  outline: none;
   @apply text-textDark;
 
-  &:focus,
-  &:active {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid #0052cc;
+    outline-offset: 2px;
   }
 
   &:not(:disabled) {

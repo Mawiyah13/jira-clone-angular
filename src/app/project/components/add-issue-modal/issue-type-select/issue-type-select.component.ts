@@ -1,4 +1,4 @@
-import { Component, Input, Optional } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, Optional } from '@angular/core';
 import { IssueType } from '@trungk18/interface/issue';
 import { IssueUtil } from '@trungk18/project/utils/issue';
 import { IssueTypeWithIcon } from '@trungk18/interface/issue-type-icon';
@@ -8,6 +8,7 @@ import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.com
 import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
 import { ViewportService } from '@trungk18/core/services/viewport.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 
 @Component({
   selector: 'issue-type-select',
@@ -15,16 +16,22 @@ import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-s
   styleUrls: ['./issue-type-select.component.scss'],
   imports: [NzSelectComponent, ReactiveFormsModule, NzOptionComponent, SvgIconComponent]
 })
-export class IssueTypeSelectComponent {
+export class IssueTypeSelectComponent implements AfterViewInit {
   @Input() control: UntypedFormControl;
 
   issueTypes: IssueTypeWithIcon[];
 
   constructor(
     @Optional() public viewport?: ViewportService,
-    @Optional() private _bottomSheet?: BottomSheetService
+    @Optional() private _bottomSheet?: BottomSheetService,
+    @Optional() private _el?: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
   ) {
     this.issueTypes = ProjectConst.IssueTypesWithIcon;
+  }
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this._a11y?.patchNzSelectA11y(this._el?.nativeElement, 'Issue type'));
   }
 
   getIssueTypeIcon(issueType: IssueType): string {

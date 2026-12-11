@@ -4,18 +4,16 @@
 
 <div class="flex flex-wrap items-center gap-1.5">
   @for (assignee of assignees; track assignee.id) {
-    <j-button [className]="'btn-secondary'">
-      <div class="flex items-center">
-        <j-user [user]="assignee"></j-user>
-        <button
-          type="button"
-          class="ml-1 inline-flex items-center justify-center min-w-[28px] min-h-[28px] border-0 bg-transparent cursor-pointer text-textLight hover:text-textDarkest"
-          [attr.aria-label]="'Remove assignee ' + assignee.name"
-          (click)="removeUser(assignee.id)">
-          <svg-icon [size]="18" [name]="'times'" aria-hidden="true"></svg-icon>
-        </button>
-      </div>
-    </j-button>
+    <div class="inline-flex items-center rounded-sm bg-backgroundLightest px-2.5 py-1 text-textDark">
+      <j-user [user]="assignee"></j-user>
+      <button
+        type="button"
+        class="ml-1 inline-flex items-center justify-center min-w-[28px] min-h-[28px] border-0 bg-transparent cursor-pointer text-textMedium hover:text-textDarkest"
+        [attr.aria-label]="'Remove assignee ' + assignee.name"
+        (click)="removeUser(assignee.id)">
+        <svg-icon [size]="18" [name]="'times'" aria-hidden="true"></svg-icon>
+      </button>
+    </div>
   }
 
   @if (viewport?.isPhone) {
@@ -27,14 +25,15 @@
       Add Assignee
     </button>
   } @else {
-    <a
-      class="add-more inline-flex items-center min-h-[36px] px-2"
+    <button
+      type="button"
+      class="add-more inline-flex items-center min-h-[36px] px-2 border-0 bg-transparent cursor-pointer"
       nz-dropdown
       [nzTrigger]="'click'"
       [nzDropdownMenu]="menu">
       <i class="mr-1" nz-icon nzType="plus" nzTheme="outline" aria-hidden="true"></i>
       Add Assignee
-    </a>
+    </button>
   }
 </div>
 

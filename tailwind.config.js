@@ -107,7 +107,7 @@ module.exports = {
       textDarkest: '#172b4d',
       textDark: '#42526E',
       textMedium: '#5E6C84',
-      textLight: '#8993a4',
+      textLight: '#5E6C84',
       textLink: '#0052cc',
       textLogo: '#DEEBFF',
 

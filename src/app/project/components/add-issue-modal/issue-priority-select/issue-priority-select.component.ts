@@ -1,4 +1,4 @@
-import { Component, Input, Optional } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, Optional } from '@angular/core';
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { IssuePriorityIcon } from '@trungk18/interface/issue-priority-icon';
 import { IssueUtil } from '@trungk18/project/utils/issue';
@@ -8,6 +8,7 @@ import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.com
 import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
 import { ViewportService } from '@trungk18/core/services/viewport.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 
 @Component({
   selector: 'issue-priority-select',
@@ -15,15 +16,21 @@ import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-s
   styleUrls: ['./issue-priority-select.component.scss'],
   imports: [NzSelectComponent, ReactiveFormsModule, NzOptionComponent, SvgIconComponent]
 })
-export class IssuePrioritySelectComponent {
+export class IssuePrioritySelectComponent implements AfterViewInit {
   @Input() control: UntypedFormControl;
   priorities: IssuePriorityIcon[];
 
   constructor(
     @Optional() public viewport?: ViewportService,
-    @Optional() private _bottomSheet?: BottomSheetService
+    @Optional() private _bottomSheet?: BottomSheetService,
+    @Optional() private _el?: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
   ) {
     this.priorities = ProjectConst.PrioritiesWithIcon;
+  }
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this._a11y?.patchNzSelectA11y(this._el?.nativeElement, 'Issue priority'));
   }
 
   getPriorityIcon(priority: IssuePriority): IssuePriorityIcon {

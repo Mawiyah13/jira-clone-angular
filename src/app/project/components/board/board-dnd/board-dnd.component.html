@@ -1,3 +1,7 @@
+<p id="board-dnd-instructions" class="sr-only">
+  Keyboard drag and drop: focus an issue card and press Enter to open, or press Space to grab, arrow keys to move within or between columns, Space or Enter to drop, Escape to cancel.
+</p>
+
 <!-- Mobile sticky column tab strip (<640px) -->
 <div
   class="board-column-tabs sm:hidden"
@@ -29,7 +33,12 @@
       board-dnd-list
       [status]="status"
       [currentUserId]="authQuery.userId$ | async"
-      [issues$]="projectQuery.issueByStatusSorted$(status)">
+      [issues$]="projectQuery.issueByStatusSorted$(status)"
+      [grabbedIssueId]="grabbedIssueId"
+      (keyboardGrab)="onKeyboardGrab($event)"
+      (keyboardDrop)="onKeyboardDrop($event)"
+      (keyboardCancel)="onKeyboardCancel($event)"
+      (keyboardArrow)="onKeyboardArrow($event)">
     </div>
   }
 </div>

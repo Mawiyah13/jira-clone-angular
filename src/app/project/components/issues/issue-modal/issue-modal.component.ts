@@ -1,7 +1,8 @@
-import { Component, Inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, Optional } from '@angular/core';
 import { Router } from '@angular/router';
 import { JIssue } from '@trungk18/interface/issue';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { NzModalRef, NZ_MODAL_DATA } from 'ng-zorro-antd/modal';
 import { Observable } from 'rxjs';
 import { DeleteIssueModel } from '@trungk18/interface/ui-model/delete-issue-model';
@@ -14,16 +15,24 @@ import { IssueDetailComponent } from '../issue-detail/issue-detail.component';
     styleUrls: ['./issue-modal.component.scss'],
     imports: [IssueDetailComponent, AsyncPipe]
 })
-export class IssueModalComponent {
+export class IssueModalComponent implements AfterViewInit {
   issue$: Observable<JIssue>;
 
   constructor(
     private _modal: NzModalRef,
     private _router: Router,
     private _projectService: ProjectService,
-    @Inject(NZ_MODAL_DATA) private modalData: { issue$: Observable<JIssue> }
+    @Inject(NZ_MODAL_DATA) private modalData: { issue$: Observable<JIssue> },
+    @Optional() private _el?: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
   ) {
     this.issue$ = this.modalData.issue$;
+  }
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => {
+      this._a11y?.labelModalContainer(this._el?.nativeElement, 'Issue details');
+    });
   }
 
   closeModal() {

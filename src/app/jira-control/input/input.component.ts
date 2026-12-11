@@ -16,6 +16,7 @@ export class InputComponent implements OnInit {
   @Input() iconSize = 16;
   @Input() placeholder = '';
   @Input() enableClearButton: boolean;
+  @Input() ariaLabel = '';
 
   get iconContainerWidth(): number {
     return this.iconSize * 2;

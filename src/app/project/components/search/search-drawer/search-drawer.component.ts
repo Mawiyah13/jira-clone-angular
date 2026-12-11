@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, Optional } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { JIssue } from '@trungk18/interface/issue';
@@ -10,6 +10,7 @@ import { map, switchMap, debounceTime, startWith } from 'rxjs/operators';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { IssueModalComponent } from '../../issues/issue-modal/issue-modal.component';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
 import { IssueResultComponent } from '../issue-result/issue-result.component';
 import { AsyncPipe } from '@angular/common';
@@ -22,7 +23,7 @@ import { InputComponent } from '../../../../jira-control/input/input.component';
     imports: [InputComponent, IssueResultComponent, SvgIconComponent, ButtonComponent, AsyncPipe]
 })
 @UntilDestroy()
-export class SearchDrawerComponent implements OnInit {
+export class SearchDrawerComponent implements OnInit, AfterViewInit {
   searchControl: UntypedFormControl = new UntypedFormControl('');
   results$: Observable<JIssue[]>;
   recentIssues$: Observable<JIssue[]>;
@@ -34,8 +35,16 @@ export class SearchDrawerComponent implements OnInit {
   constructor(
     private _projectQuery: ProjectQuery,
     private _drawer: NzDrawerRef,
-    private _modalService: NzModalService
+    private _modalService: NzModalService,
+    @Optional() private _el?: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
   ) {}
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => {
+      this._a11y?.labelModalContainer(this._el?.nativeElement, 'Search issues');
+    });
+  }
 
   ngOnInit(): void {
     const search$ = this.searchControl.valueChanges.pipe(debounceTime(50), startWith(this.searchControl.value));

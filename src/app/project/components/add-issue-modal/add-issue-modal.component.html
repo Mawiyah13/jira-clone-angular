@@ -35,6 +35,7 @@
         [styles]="{'min-height': '120px'}"
         [modules]="editorOptions"
         formControlName="description"
+        (onEditorCreated)="onEditorCreated()"
         [placeholder]="''">
       </quill-editor>
     </div>

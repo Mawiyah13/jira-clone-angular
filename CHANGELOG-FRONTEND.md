@@ -52,3 +52,34 @@ All notable frontend improvements are documented here per phase. No backend code
 - **Known issues**:
   - Remaining axe-core ARIA/label/contrast issues and keyboard DnD will be resolved in Phase 2.
   - `delay(500)` on `ProjectQuery.issueById$` and eager Quill bundle will be optimized in Phase 3.
+
+---
+
+## Phase 2 — Accessibility (WCAG 2.2 AA) (2026-12-11)
+
+- **What changed**:
+  - Added `AccessibilityService` using `@angular/cdk/a11y` `LiveAnnouncer` (`aria-live="polite"`), modal dialog ARIA labeling (`labelModalContainer`), Quill toolbar picker/editor ARIA patching (`patchQuillA11y`), and `nz-select` search input labeling (`patchNzSelectA11y`).
+  - Eliminated all serious/critical axe-core violations across every main screen:
+    - Wrapped sidebar in `<nav aria-label="Project navigation">`, main content in `<main id="content">`, and columns in `<section>` / `<h2>` / `role="list"` / `role="listitem"`.
+    - Added "Skip to board" `.skip-link` in `project.component.html`.
+    - Added explicit `aria-label` / `<label for>` associations on `j-input`, `issue-title`, `issue-comment`, `settings` form controls, `nz-modal-container`, and `search-drawer`.
+    - Stripped empty headings (`<h*><br></h*>`) in `IssueDescriptionComponent` and replaced nested interactive elements in `issue-description` and `issue-assignees`.
+    - Updated `textLight` in `tailwind.config.js` (`#5E6C84`) to meet WCAG AA 4.5:1 contrast.
+  - Added global `:focus-visible` focus rings, `@media (prefers-reduced-motion: reduce)`, and `@media (prefers-contrast: more)` styles in `src/styles.scss`.
+  - Implemented keyboard drag-and-drop on `issue-card` / `board-dnd` (`Space` to grab, arrow keys to reorder within or move across columns, `Space`/`Enter` to drop, `Escape` to cancel & restore snapshot) with `aria-live="polite"` announcements (also triggered on pointer DnD and "Move to…" menu).
+  - Added Playwright + `@axe-core/playwright` suite (`e2e/playwright.config.ts`, `e2e/playwright/a11y.spec.ts`) wired to `npm run a11y`.
+- **Files touched**:
+  - `package.json`, `tailwind.config.js`, `src/styles.scss`
+  - `src/app/core/services/accessibility.service.ts` (new)
+  - `src/app/jira-control/button/button.component.scss`, `src/app/jira-control/input/*`
+  - `src/app/project/project.component.html`, `src/app/project/components/navigation/**/*`
+  - `src/app/project/pages/settings/settings.component.html`
+  - `src/app/project/components/board/board-dnd/*`, `src/app/project/components/board/board-dnd-list/*`
+  - `src/app/project/components/issues/issue-card/*`, `issue-description/*`, `issue-title/issue-title.component.html`, `issue-comment/issue-comment.component.html`, `issue-assignees/issue-assignees.component.*`, `issue-modal/issue-modal.component.ts`, `issue-delete-modal/issue-delete-modal.component.ts`
+  - `src/app/project/components/add-issue-modal/**/*`, `src/app/project/components/search/search-drawer/search-drawer.component.ts`
+  - `e2e/playwright.config.ts`, `e2e/playwright/serve-dist.mjs`, `e2e/playwright/a11y.spec.ts` (new)
+- **How verified**:
+  - `npm run build` (exit 0), `npm run lint` (exit 0), `npm test` (exit 0, 38/38 passed).
+  - `npm run a11y`: 7/7 Playwright + axe tests passed (0 serious/critical violations on board desktop, board 375px, create-issue modal, issue-detail modal, search drawer, settings, full issue page; keyboard DnD & skip-link verified).
+- **Known issues**:
+  - `delay(500)` on `issueById$` and eager Quill/ng-zorro initial JS/CSS bundles will be addressed in Phase 3.

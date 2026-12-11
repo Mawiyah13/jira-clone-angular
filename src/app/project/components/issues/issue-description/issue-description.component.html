@@ -1,36 +1,36 @@
 @if (isEditing) {
-  <quill-editor class="content-editor"
+  <quill-editor
+    class="content-editor"
     [modules]="editorOptions"
     [formControl]="descriptionControl"
     [placeholder]="''"
     (onEditorCreated)="editorCreated($event)">
   </quill-editor>
-    <div class="pt-3 flex
-      items-center">
-    <j-button [isWorking]="isWorking"
+  <div class="pt-3 flex items-center">
+    <j-button
+      [isWorking]="isWorking"
       [className]="'btn-primary'"
       class="mr-2"
       (click)="save()">
-    Save</j-button>
-    <j-button (click)="cancel()"
-      [className]="'btn-empty'">
+      Save
+    </j-button>
+    <j-button (click)="cancel()" [className]="'btn-empty'">
       Cancel
     </j-button>
   </div>
 } @else {
-  @if (!isEditing) {
-    <div class="ql-snow content-readonly"
-      (click)="setEditMode(true)">
-      <div class="ql-editor"
-      [innerHTML]="issue.description || 'Click to add description'"></div>
-      <div class="icon-edit">
-        <i nz-icon
-          class="cursor-pointer"
-          title="Click to edit"
-          nzType="edit"
-        nzTheme="outline"></i>
-      </div>
+  <div class="ql-snow content-readonly" (click)="setEditMode(true)">
+    <div
+      class="ql-editor"
+      [innerHTML]="sanitizedDisplayHtml || 'Click to add description'">
     </div>
-  }
+    <button
+      type="button"
+      class="icon-edit border-0 bg-transparent cursor-pointer"
+      aria-label="Edit description"
+      title="Click to edit"
+      (click)="$event.stopPropagation(); setEditMode(true)">
+      <i nz-icon nzType="edit" nzTheme="outline" aria-hidden="true"></i>
+    </button>
+  </div>
 }
-

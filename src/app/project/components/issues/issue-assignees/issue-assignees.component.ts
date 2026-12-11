@@ -7,20 +7,17 @@ import { ViewportService } from '@trungk18/core/services/viewport.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
 import { NzMenuDirective, NzMenuItemComponent } from 'ng-zorro-antd/menu';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
-import { NzDropDownADirective, NzDropDownDirective, NzDropdownMenuComponent } from 'ng-zorro-antd/dropdown';
+import { NzDropDownDirective, NzDropdownMenuComponent } from 'ng-zorro-antd/dropdown';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
 import { UserComponent } from '../../user/user.component';
-import { ButtonComponent } from '../../../../jira-control/button/button.component';
 
 @Component({
   selector: 'issue-assignees',
   templateUrl: './issue-assignees.component.html',
   styleUrls: ['./issue-assignees.component.scss'],
   imports: [
-    ButtonComponent,
     UserComponent,
     SvgIconComponent,
-    NzDropDownADirective,
     NzDropDownDirective,
     NzIconDirective,
     NzDropdownMenuComponent,

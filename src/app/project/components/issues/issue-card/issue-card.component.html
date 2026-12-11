@@ -1,5 +1,14 @@
-<div class="issue-wrap">
-  <div class="issue" (click)="openIssueModal(issue.id)">
+<div class="issue-wrap" role="listitem">
+  <div
+    class="issue"
+    role="group"
+    tabindex="0"
+    [class.is-grabbed]="isGrabbed"
+    [attr.data-issue-id]="issue.id"
+    [attr.aria-label]="cardAriaLabel"
+    aria-describedby="board-dnd-instructions"
+    (click)="openIssueModal(issue.id)"
+    (keydown)="onCardKeydown($event)">
     <div class="flex items-start justify-between gap-1 pb-2">
       <p class="m-0 text-15 text-textDarkest leading-snug flex-1 min-w-0 break-words">
         {{ issue.title }}
@@ -9,8 +18,8 @@
           type="button"
           class="card-drag-handle"
           cdkDragHandle
-          [attr.aria-label]="'Drag ' + issue.type + '-' + issue.id"
-          title="Drag to reorder or move">
+          [attr.aria-label]="'Drag or press Space to move ' + issue.type + '-' + issue.id"
+          title="Drag or press Space to move">
           <svg-icon name="grip" [size]="16" aria-hidden="true"></svg-icon>
         </button>
 
@@ -38,6 +47,12 @@
         }
       </div>
     </div>
+
+    @if (isGrabbed) {
+      <div class="grab-hint">
+        Moving — Arrow keys to move, Space/Enter to drop, Esc to cancel
+      </div>
+    }
 
     <div class="flex items-center justify-between pt-1">
       <div class="flex items-center ml-1 min-w-0">

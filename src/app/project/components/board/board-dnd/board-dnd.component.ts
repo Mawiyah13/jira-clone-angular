@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, OnInit, Optional, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -6,11 +6,19 @@ import { combineLatest } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
 import { ProjectQuery } from '@trungk18/project/state/project/project.query';
+import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { AuthQuery } from '@trungk18/project/auth/auth.query';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
 import { FilterState } from '@trungk18/project/state/filter/filter.store';
 import { IssueUtil } from '@trungk18/project/utils/issue';
+import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { BoardDndListComponent } from '../board-dnd-list/board-dnd-list.component';
+
+interface IssueSnapshot {
+  id: string;
+  status: IssueStatus;
+  listPosition: number;
+}
 
 @UntilDestroy()
 @Component({
@@ -48,12 +56,25 @@ export class BoardDndComponent implements OnInit {
     [IssueStatus.DONE]: 0
   };
 
+  grabbedIssueId: string | null = null;
+  private _grabOriginSnapshots: IssueSnapshot[] | null = null;
+  private _latestIssues: JIssue[] = [];
+  private _latestFilter: FilterState = {
+    searchTerm: '',
+    userIds: [],
+    onlyMyIssue: false,
+    ignoreResolved: false
+  };
+  private _latestCurrentUserId = '';
   private _isProgrammaticScroll = false;
 
   constructor(
     public projectQuery: ProjectQuery,
     public authQuery: AuthQuery,
-    private _filterQuery: FilterQuery
+    private _filterQuery: FilterQuery,
+    private _projectService: ProjectService,
+    private _el: ElementRef<HTMLElement>,
+    @Optional() private _a11y?: AccessibilityService
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +85,10 @@ export class BoardDndComponent implements OnInit {
     ])
       .pipe(untilDestroyed(this))
       .subscribe(([issues, filter, currentUserId]) => {
+        this._latestIssues = issues;
+        this._latestFilter = filter;
+        this._latestCurrentUserId = currentUserId;
+
         const filtered = this._filterIssues(issues, filter, currentUserId);
         const counts: Record<IssueStatus, number> = {
           [IssueStatus.BACKLOG]: 0,
@@ -110,6 +135,130 @@ export class BoardDndComponent implements OnInit {
       }
     });
     this.activeStatus = this.issueStatuses[closestIdx];
+  }
+
+  onKeyboardGrab(issue: JIssue): void {
+    this._grabOriginSnapshots = this._latestIssues.map((i) => ({
+      id: i.id,
+      status: i.status,
+      listPosition: i.listPosition
+    }));
+    this.grabbedIssueId = issue.id;
+    const colIssues = this._getVisibleSortedByStatus(issue.status);
+    const pos = colIssues.findIndex((i) => i.id === issue.id) + 1;
+    this._a11y?.announce(
+      `Grabbed ${issue.type}-${issue.id} in ${IssueStatusDisplay[issue.status]}, position ${pos} of ${colIssues.length}. Use arrow keys to move, Space or Enter to drop, Escape to cancel.`
+    );
+  }
+
+  onKeyboardDrop(issue: JIssue): void {
+    if (this.grabbedIssueId !== issue.id) {
+      return;
+    }
+    const colIssues = this._getVisibleSortedByStatus(issue.status);
+    const pos = colIssues.findIndex((i) => i.id === issue.id) + 1;
+    this.grabbedIssueId = null;
+    this._grabOriginSnapshots = null;
+    this._a11y?.announce(
+      `Dropped ${issue.type}-${issue.id} in ${IssueStatusDisplay[issue.status]}, position ${pos} of ${colIssues.length}.`
+    );
+  }
+
+  onKeyboardCancel(issue: JIssue): void {
+    if (this.grabbedIssueId !== issue.id) {
+      return;
+    }
+    if (this._grabOriginSnapshots) {
+      this._grabOriginSnapshots.forEach((snap) => {
+        const current = this._latestIssues.find((i) => i.id === snap.id);
+        if (current && (current.status !== snap.status || current.listPosition !== snap.listPosition)) {
+          this._projectService.updateIssue({
+            ...current,
+            status: snap.status,
+            listPosition: snap.listPosition
+          });
+        }
+      });
+    }
+    this.grabbedIssueId = null;
+    this._grabOriginSnapshots = null;
+    this._focusIssueCard(issue.id);
+    this._a11y?.announce(`Cancelled moving ${issue.type}-${issue.id}.`);
+  }
+
+  onKeyboardArrow(event: { issue: JIssue; direction: 'up' | 'down' | 'left' | 'right' }): void {
+    const { issue, direction } = event;
+    if (this.grabbedIssueId !== issue.id) {
+      return;
+    }
+
+    const currentStatusIdx = this.issueStatuses.indexOf(issue.status);
+    const currentCol = this._getVisibleSortedByStatus(issue.status);
+    const currentIdx = currentCol.findIndex((i) => i.id === issue.id);
+    if (currentIdx === -1) {
+      return;
+    }
+
+    if (direction === 'up' || direction === 'down') {
+      const targetIdx = direction === 'up' ? currentIdx - 1 : currentIdx + 1;
+      if (targetIdx < 0 || targetIdx >= currentCol.length) {
+        return;
+      }
+      const reordered = [...currentCol];
+      const [moved] = reordered.splice(currentIdx, 1);
+      reordered.splice(targetIdx, 0, moved);
+      reordered.forEach((item, idx) => {
+        this._projectService.updateIssue({ ...item, listPosition: idx + 1 });
+      });
+      this._focusIssueCard(issue.id);
+      this._a11y?.announce(
+        `Moved ${issue.type}-${issue.id} to ${IssueStatusDisplay[issue.status]}, position ${targetIdx + 1} of ${reordered.length}.`
+      );
+      return;
+    }
+
+    const targetStatusIdx = direction === 'left' ? currentStatusIdx - 1 : currentStatusIdx + 1;
+    if (targetStatusIdx < 0 || targetStatusIdx >= this.issueStatuses.length) {
+      return;
+    }
+    const targetStatus = this.issueStatuses[targetStatusIdx];
+    const sourceRemaining = currentCol.filter((i) => i.id !== issue.id);
+    const targetCol = this._getVisibleSortedByStatus(targetStatus);
+    const insertIdx = Math.min(currentIdx, targetCol.length);
+    const nextTargetCol = [...targetCol];
+    nextTargetCol.splice(insertIdx, 0, { ...issue, status: targetStatus });
+
+    sourceRemaining.forEach((item, idx) => {
+      this._projectService.updateIssue({ ...item, listPosition: idx + 1 });
+    });
+    nextTargetCol.forEach((item, idx) => {
+      this._projectService.updateIssue({ ...item, status: targetStatus, listPosition: idx + 1 });
+    });
+
+    this.activeStatus = targetStatus;
+    this._focusIssueCard(issue.id);
+    this._a11y?.announce(
+      `Moved ${issue.type}-${issue.id} to ${IssueStatusDisplay[targetStatus]}, position ${insertIdx + 1} of ${nextTargetCol.length}.`
+    );
+  }
+
+  private _focusIssueCard(issueId: string): void {
+    const tryFocus = () => {
+      const target = this._el.nativeElement.querySelector<HTMLElement>(`[data-issue-id="${issueId}"]`);
+      if (target) {
+        target.focus();
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    queueMicrotask(tryFocus);
+    setTimeout(tryFocus, 20);
+  }
+
+  private _getVisibleSortedByStatus(status: IssueStatus): JIssue[] {
+    const filtered = this._filterIssues(this._latestIssues, this._latestFilter, this._latestCurrentUserId);
+    return filtered
+      .filter((x) => x.status === status)
+      .sort((a, b) => a.listPosition - b.listPosition);
   }
 
   private _filterIssues(

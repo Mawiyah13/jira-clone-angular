@@ -10,7 +10,8 @@
     "test-cover": "vitest run --coverage",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix=true",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "a11y": "playwright test -c e2e/playwright.config.ts a11y.spec.ts"
   },
   "private": true,
   "dependencies": {
