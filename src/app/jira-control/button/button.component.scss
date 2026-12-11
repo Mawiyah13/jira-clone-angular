@@ -106,8 +106,8 @@ $jira-bg: rgb(222, 235, 255);
       color: $primary;
     }
     &.is-active {
-      background-color: $jira-bg;
-      @apply text-textDark;
+      background-color: var(--surface-accent, $jira-bg);
+      color: var(--text-primary, #172b4d);
     }
   }
 }
@@ -117,5 +117,6 @@ $jira-bg: rgb(222, 235, 255);
 }
 
 .is-active {
-  @apply text-textLink bg-backgroundLightPrimary;
+  color: var(--text-link, #0052cc);
+  background-color: var(--surface-accent, $jira-bg);
 }

@@ -1,14 +1,14 @@
-<div class="mt-4 md:mt-6 mb-1 uppercase text-textMedium text-13 font-bold">
+<div class="j-field-label">
   Assignees
 </div>
 
-<div class="flex flex-wrap items-center gap-1.5">
+<div class="flex flex-wrap items-center gap-2">
   @for (assignee of assignees; track assignee.id) {
-    <div class="inline-flex items-center rounded-sm bg-backgroundLightest px-2.5 py-1 text-textDark">
+    <div class="issue-assignee-chip">
       <j-user [user]="assignee"></j-user>
       <button
         type="button"
-        class="ml-1 inline-flex items-center justify-center min-w-[28px] min-h-[28px] border-0 bg-transparent cursor-pointer text-textMedium hover:text-textDarkest"
+        class="inline-flex items-center justify-center min-w-[28px] min-h-[28px] border-0 bg-transparent cursor-pointer text-textMedium hover:text-textDarkest"
         [attr.aria-label]="'Remove assignee ' + assignee.name"
         (click)="removeUser(assignee.id)">
         <svg-icon [size]="18" [name]="'times'" aria-hidden="true"></svg-icon>

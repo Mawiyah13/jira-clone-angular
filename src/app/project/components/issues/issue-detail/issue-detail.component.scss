@@ -9,14 +9,15 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: #ffffff;
+  flex-shrink: 0;
+  background: var(--surface-elevated, #ffffff);
   padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-  border-bottom: 1px solid #dfe1e6;
+  border-bottom: 1px solid var(--border-subtle, #dfe1e6);
 
   @media (min-width: 640px) {
     position: static;
-    padding: 16px 0 8px;
-    border-bottom: 0;
+    padding: 16px 24px 10px;
+    border-bottom: 1px solid var(--border-subtle, #dfe1e6);
   }
 }
 
@@ -28,8 +29,7 @@
   padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
 
   @media (min-width: 640px) {
-    padding: 4px 0 40px;
-    overflow: visible;
+    padding: 16px 24px 32px;
   }
 }
 

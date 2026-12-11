@@ -34,9 +34,20 @@ export class AddIssueModalComponent implements OnInit, AfterViewInit {
   assignees$: Observable<JUser[]>;
   issueForm: UntypedFormGroup;
   editorOptions = quillConfiguration;
+  submitAttempted = false;
+  userInteractedTitle = false;
 
   get f() {
     return this.issueForm?.controls;
+  }
+
+  get isSummaryInvalid(): boolean {
+    const c = this.f?.title;
+    return Boolean(c?.invalid && (c?.dirty || this.userInteractedTitle || this.submitAttempted));
+  }
+
+  onTitlePointerOrKey(): void {
+    this.userInteractedTitle = true;
   }
 
   constructor(
@@ -88,7 +99,9 @@ export class AddIssueModalComponent implements OnInit, AfterViewInit {
   }
 
   submitForm() {
+    this.submitAttempted = true;
     if (this.issueForm.invalid) {
+      this.issueForm.markAllAsTouched?.();
       return;
     }
     const now = DateUtil.getNow();

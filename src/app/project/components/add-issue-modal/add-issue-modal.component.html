@@ -24,9 +24,19 @@
       <input
         id="create-issue-title"
         class="form-input"
+        [class.has-error]="isSummaryInvalid"
+        [attr.aria-invalid]="isSummaryInvalid ? 'true' : null"
         formControlName="title"
+        (input)="onTitlePointerOrKey()"
+        (keydown)="onTitlePointerOrKey()"
+        (pointerdown)="onTitlePointerOrKey()"
         jAutofocus
         [timerDelay]="500" />
+      @if (isSummaryInvalid) {
+        <p class="mt-1 mb-0 text-xs font-medium j-error-text" role="alert">
+          Short summary is required.
+        </p>
+      }
     </div>
     <div class="mt-3 form-group">
       <label class="label">Description</label>
@@ -58,7 +68,6 @@
     <j-button
       className="btn-primary mr-2"
       type="button"
-      [disabled]="issueForm?.invalid"
       (click)="submitForm()">
       Create Issue
     </j-button>

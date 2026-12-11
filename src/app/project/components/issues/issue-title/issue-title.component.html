@@ -5,6 +5,7 @@
   cdkTextareaAutosize
   [formControl]="titleControl"
   [rows]="1"
+  (input)="onInput()"
   (keydown)="onKeydown($event)"
   (blur)="onBlur()">
 </textarea>

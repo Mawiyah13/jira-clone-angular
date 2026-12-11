@@ -11,13 +11,15 @@ form {
   }
 
   .form-input {
-    height: 100%;
+    height: auto;
+    min-height: 38px;
     width: 100%;
-    padding: 0.325rem 0.75rem;
-    border-radius: 3px;
-    border: 1px solid var(--border-default, #ddd);
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default, #dfe1e6);
+    background: var(--surface-subtle, #f4f5f7);
     color: var(--text-primary, #172b4d);
-    transition: background 0.1s;
+    transition: background 0.1s, border-color 0.1s;
     font-size: 15px;
 
     &:hover {
@@ -41,29 +43,28 @@ form {
     cursor: text;
   }
 
-  .ng-invalid {
-    &.ng-dirty,
-    &.ng-dirty:focus,
-    &.ng-touched,
-    &.ng-touched:focus {
-      background-color: #fff;
-      border-color: #ff4d4f;
-      box-shadow: none;
-    }
+  .form-input.ng-invalid.ng-dirty,
+  .form-input.ng-invalid.ng-dirty:focus,
+  .form-input.has-error,
+  .form-input.has-error:focus {
+    background-color: var(--surface-card, #fff);
+    border-color: var(--color-danger, #de350b) !important;
+    box-shadow: 0 0 0 1px var(--color-danger, #de350b) !important;
   }
 }
 
 //text-area
 .textarea-inline-control {
   border-color: transparent;
-  padding: 7px 7px 8px;
-  line-height: 1.28;
+  padding: 6px 8px;
+  line-height: 1.35;
   resize: none;
   box-shadow: transparent 0px 0px 0px 1px;
   transition: background 0.1s ease 0s;
-  overflow: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   width: 100%;
+  display: block;
+  box-sizing: border-box;
   border-radius: 3px;
   appearance: none;
 
@@ -74,9 +75,9 @@ form {
   }
 
   &:focus {
-    @apply bg-white;
-    border: 1px solid $blue-border;
-    box-shadow: 0 0 0 1px $blue-border;
+    background: var(--surface-card, #fff);
+    border: 1px solid var(--border-focus, $blue-border);
+    box-shadow: 0 0 0 1px var(--border-focus, $blue-border);
     outline: none;
   }
 }

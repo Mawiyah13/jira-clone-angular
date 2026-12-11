@@ -4,6 +4,7 @@ import {
   ElementRef,
   Input,
   OnChanges,
+  OnDestroy,
   SimpleChanges,
   ViewChild
 } from '@angular/core';
@@ -18,12 +19,13 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
   styleUrls: ['./issue-title.component.scss'],
   imports: [CdkTextareaAutosize, ReactiveFormsModule]
 })
-export class IssueTitleComponent implements OnChanges, AfterViewInit {
+export class IssueTitleComponent implements OnChanges, AfterViewInit, OnDestroy {
   @ViewChild(CdkTextareaAutosize) autosize?: CdkTextareaAutosize;
   @ViewChild('titleInput') titleInput?: ElementRef<HTMLTextAreaElement>;
   @Input() issue: JIssue;
   @Input() autoFocusTitle = false;
   titleControl: UntypedFormControl;
+  private _resizeObserver?: ResizeObserver;
 
   constructor(private _projectService: ProjectService) {}
 
@@ -31,18 +33,50 @@ export class IssueTitleComponent implements OnChanges, AfterViewInit {
     const issueChange = changes.issue;
     if (issueChange && issueChange.currentValue !== issueChange.previousValue) {
       this.titleControl = new UntypedFormControl(this.issue.title);
-      queueMicrotask(() => this.autosize?.resizeToFitContent(true));
+      this._scheduleResize();
     }
   }
 
   ngAfterViewInit(): void {
+    this._scheduleResize();
+    if (typeof ResizeObserver !== 'undefined' && this.titleInput?.nativeElement) {
+      this._resizeObserver = new ResizeObserver(() => this._syncHeight());
+      this._resizeObserver.observe(this.titleInput.nativeElement);
+    }
     queueMicrotask(() => {
-      this.autosize?.resizeToFitContent(true);
       if (this.autoFocusTitle && this.titleInput?.nativeElement) {
         this.titleInput.nativeElement.focus();
         this.titleInput.nativeElement.select();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this._resizeObserver?.disconnect();
+  }
+
+  onInput(): void {
+    this._syncHeight();
+  }
+
+  private _scheduleResize(): void {
+    queueMicrotask(() => this._syncHeight());
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this._syncHeight());
+    }
+    setTimeout(() => this._syncHeight(), 80);
+  }
+
+  private _syncHeight(): void {
+    this.autosize?.resizeToFitContent(true);
+    const el = this.titleInput?.nativeElement;
+    if (!el) {
+      return;
+    }
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) {
+      el.style.height = `${el.scrollHeight}px`;
+    }
   }
 
   onKeydown(event: KeyboardEvent): void {
