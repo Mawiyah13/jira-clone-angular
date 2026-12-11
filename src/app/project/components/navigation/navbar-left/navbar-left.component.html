@@ -46,6 +46,8 @@
         class="item">
         <button type="button"
           (click)="item.handler()"
+          (mouseenter)="item.preload?.()"
+          (focus)="item.preload?.()"
           [attr.aria-label]="item.tooltip"
           nz-tooltip
           [nzTooltipTitle]="item.tooltip"

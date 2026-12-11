@@ -28,12 +28,11 @@ export class ProjectService {
     this._http
       .get<JProject>(`${this.baseUrl}/project.json`)
       .pipe(
-        setLoading(this._store),
         tap((project) => {
           this._store.update((state) => ({
-              ...state,
-              ...project
-            }));
+            ...state,
+            ...project
+          }));
         }),
         catchError((error) => {
           this._store.setError(error);

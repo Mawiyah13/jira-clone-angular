@@ -7,8 +7,7 @@ import { IssueUtil } from '@trungk18/project/utils/issue';
 import { NzDrawerRef } from 'ng-zorro-antd/drawer';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map, switchMap, debounceTime, startWith } from 'rxjs/operators';
-import { NzModalService } from 'ng-zorro-antd/modal';
-import { IssueModalComponent } from '../../issues/issue-modal/issue-modal.component';
+import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
@@ -35,7 +34,7 @@ export class SearchDrawerComponent implements OnInit, AfterViewInit {
   constructor(
     private _projectQuery: ProjectQuery,
     private _drawer: NzDrawerRef,
-    private _modalService: NzModalService,
+    private _overlay: ProjectOverlayService,
     @Optional() private _el?: ElementRef<HTMLElement>,
     @Optional() private _a11y?: AccessibilityService
   ) {}
@@ -67,17 +66,7 @@ export class SearchDrawerComponent implements OnInit, AfterViewInit {
   }
 
   openIssueModal(issue: JIssue) {
-    this._modalService.create({
-      nzContent: IssueModalComponent,
-      nzWidth: 1040,
-      nzClosable: false,
-      nzFooter: null,
-      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
-      nzClassName: 'j-mobile-sheet-modal',
-      nzData: {
-        issue$: this._projectQuery.issueById$(issue.id)
-      }
-    });
+    void this._overlay.openIssueModal(issue.id);
     this.closeDrawer();
   }
 }

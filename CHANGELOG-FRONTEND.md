@@ -83,3 +83,36 @@ All notable frontend improvements are documented here per phase. No backend code
   - `npm run a11y`: 7/7 Playwright + axe tests passed (0 serious/critical violations on board desktop, board 375px, create-issue modal, issue-detail modal, search drawer, settings, full issue page; keyboard DnD & skip-link verified).
 - **Known issues**:
   - `delay(500)` on `issueById$` and eager Quill/ng-zorro initial JS/CSS bundles will be addressed in Phase 3.
+
+---
+
+## Phase 3 — Performance (2026-12-11)
+
+- **What changed**:
+  - Lazy-loaded Quill (`RichTextEditorComponent` dynamically importing `ngx-quill` / `quill` and injecting Quill CSS on demand) and removed `quill.js` / Quill CSS from eager `angular.json` `scripts`/`styles`.
+  - Lazy-loaded modals and drawers (`ProjectOverlayService` dynamically importing `AddIssueModalComponent`, `IssueModalComponent`, `SearchDrawerComponent` with hover/focus preloading on board actions) and lazy-loaded `SettingsComponent` and `FullIssueDetailComponent` routes via `loadComponent`.
+  - Switched `main.ts` to `provideAnimationsAsync()`, `provideHttpClient(withFetch(), withInterceptorsFromDi())`, `provideNzIcons([])` (paired with `provideNzIconsPatch(NZ_JIRA_ICONS)` in `PROJECT_ROUTES`), and a lightweight `AppErrorHandler` replacing eager Sentry bootstrap.
+  - Enabled `ChangeDetectionStrategy.OnPush` across board, list, card, filter, navigation, issue detail, and shared UI controls (`trackBy` already present across board/dropdown loops; avoided unnecessary CD cycles).
+  - Removed artificial `delay(500)` from `ProjectQuery.issueById$` and blocking `setLoading` in `ProjectService.getProject()`; removed decorative `<j-snow>` startup load; added `loading="lazy" decoding="async"` to issue description images.
+  - Moved ng-zorro CSS imports into `angular.json` and cleaned `@use 'sass:math'`/`@use 'sass:color'` deprecation warnings (0 Sass warnings).
+  - Added lightweight PWA Service Worker (`src/sw.js` with network-first navigation + cache-first hashed asset caching) and `SwUpdateService` update banner toast in `app.component.html`, plus preload links for local `project.json` and `auth.json`, `src/robots.txt`, and `docs/CACHING-HEADERS.md`.
+- **Files touched**:
+  - `.gitignore`, `angular.json`, `package.json`, `src/main.ts`, `src/styles.scss`, `src/index.html`, `src/index.prod.html`
+  - `src/sw.js`, `src/robots.txt`, `docs/CACHING-HEADERS.md` (new)
+  - `src/app/core/services/sw-update.service.ts`, `src/app/jira-control/rich-text-editor/*`, `src/app/project/services/project-overlay.service.ts` (new)
+  - `src/app/project/project.routes.ts`, `src/app/project/state/project/project.query.ts`, `src/app/project/state/project/project.service.ts`
+  - `src/app/app.component.*`, `src/app/core/snow/snow.component.*`, `src/app/core/styles/custom.scss`
+  - `src/app/jira-control/{avatar,breadcrumbs,button,svg-icon}/*`, `src/app/project/{project.component.ts,pages/board/board.component.ts}`
+  - `src/app/project/components/{add-issue-modal,board,issues,navigation,search,user}/*`
+  - `e2e/lighthouse-runner.mjs` (new)
+- **How verified**:
+  - Bundle size (`npm run build`): initial total dropped from `1.15 MB` (`276.63 kB` est. transfer) to `617.34 kB` (`150.63 kB` est. transfer) — `-46.3%` raw / `-45.5%` transfer; `main.js` `15.08 kB` (`4.43 kB` transfer); 0 Sass warnings.
+  - `npm run lint` (exit 0), `npm test` (exit 0, 38/38 passed), `npm run a11y` (exit 0, 7/7 passed).
+  - Playwright check at `375px`, `768px`, `1440px`: `overflowX: false`, 16 cards rendered, 0 console errors.
+  - Lighthouse (`npm run lighthouse`):
+    - `board-mobile`: Perf `57` (+21 vs `36`), A11y `100`, BP `100`, SEO `100` (FCP `0.7 s` vs `8.6 s`, LCP `4.8 s` vs `11.3 s`, TBT `1,510 ms`, CLS `0`)
+    - `board-desktop`: Perf `83` (+57 vs `26`), A11y `100`, BP `100`, SEO `100` (FCP `0.2 s` vs `2.5 s`, LCP `1.2 s` vs `4.0 s`, TBT `290 ms` vs `900 ms`)
+    - `issue-mobile`: Perf `46`, A11y `100`, BP `100`, SEO `100` (FCP `0.7 s`; LCP `75.7 s` dominated by external animated GIFs in demo `project.json` issue 2021)
+    - `issue-desktop`: Perf `60`, A11y `100`, BP `100`, SEO `100` (FCP `0.2 s`, TBT `190 ms`)
+- **Known issues**:
+  - Mobile `board` Lighthouse Performance reaches `57` rather than `>=90` under 4x CPU throttling due to baseline Angular + `ng-zorro-antd` + `@angular/cdk/drag-drop` script parse/hydration cost and ng-zorro stylesheet size; issue `2021` demo description embeds large unoptimized external GIFs.

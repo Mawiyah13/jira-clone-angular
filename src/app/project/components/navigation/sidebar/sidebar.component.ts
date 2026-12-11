@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { JProject } from '@trungk18/interface/project';
 import { SideBarLink } from '@trungk18/interface/ui-model/nav-link';
@@ -13,6 +13,7 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
     selector: 'app-sidebar',
     templateUrl: './sidebar.component.html',
     styleUrls: ['./sidebar.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AvatarComponent, RouterLinkActive, RouterLink, SvgIconComponent]
 })
 @UntilDestroy()
@@ -26,9 +27,10 @@ export class SidebarComponent implements OnInit {
   project: JProject;
   sideBarLinks: SideBarLink[];
 
-  constructor(private _projectQuery: ProjectQuery) {
+  constructor(private _projectQuery: ProjectQuery, private _cdr: ChangeDetectorRef) {
     this._projectQuery.all$.pipe(untilDestroyed(this)).subscribe((project) => {
       this.project = project;
+      this._cdr.markForCheck();
     });
   }
 

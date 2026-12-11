@@ -1,15 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-    selector: 'j-snow',
-    templateUrl: './snow.component.html',
-    styleUrls: ['./snow.component.scss']
+  selector: 'j-snow',
+  templateUrl: './snow.component.html',
+  styleUrls: ['./snow.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SnowComponent implements OnInit {
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+export class SnowComponent {
+  readonly flakes = Array.from({ length: 24 }, (_, i) => i);
 }

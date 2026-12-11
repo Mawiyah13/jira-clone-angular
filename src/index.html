@@ -22,6 +22,8 @@
   <meta name="apple-mobile-web-app-title" content="Jira Clone">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="preload" href="/assets/data/project.json" as="fetch" crossorigin>
+  <link rel="preload" href="/assets/data/auth.json" as="fetch" crossorigin>
   <meta name="title" content="Angular Jira Clone with Akita">
   <meta name="description" content="A simplified Jira clone built with Angular and Akita">
 
@@ -46,16 +48,9 @@
 </head>
 <body>
   <app-root>
-    <div class="pre-bootstrapping-container">
-      <div class="ant-spin ant-spin-spinning ant-spin-lg pre-bootstrapping-spinner">
-        <span class="ant-spin-dot ant-spin-dot-spin">
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-        </span>
-      </div>
-    </div>    
+    <div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#42526E;font-size:14px">
+      Loading workspace…
+    </div>
   </app-root>
   <script>
     var gtag;

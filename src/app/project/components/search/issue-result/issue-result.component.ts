@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { JIssue } from '@trungk18/interface/issue';
 import { IssueUtil } from '@trungk18/project/utils/issue';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
@@ -7,6 +7,7 @@ import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.com
     selector: 'issue-result',
     templateUrl: './issue-result.component.html',
     styleUrls: ['./issue-result.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SvgIconComponent]
 })
 export class IssueResultComponent {

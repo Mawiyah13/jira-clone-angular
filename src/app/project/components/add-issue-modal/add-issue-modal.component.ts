@@ -16,7 +16,7 @@ import { AccessibilityService } from '@trungk18/core/services/accessibility.serv
 import { AsyncPipe } from '@angular/common';
 import { IssueAssigneesSelectComponent } from './issue-assignees-select/issue-assignees-select.component';
 import { IssueReporterSelectComponent } from './issue-reporter-select/issue-reporter-select.component';
-import { QuillEditorComponent } from 'ngx-quill';
+import { RichTextEditorComponent } from '../../../jira-control/rich-text-editor/rich-text-editor.component';
 import { AutofocusDirective } from '../../../core/directives/autofocus.directive';
 import { IssuePrioritySelectComponent } from './issue-priority-select/issue-priority-select.component';
 import { IssueTypeSelectComponent } from './issue-type-select/issue-type-select.component';
@@ -26,7 +26,7 @@ import { ButtonComponent } from '../../../jira-control/button/button.component';
     selector: 'add-issue-modal',
     templateUrl: './add-issue-modal.component.html',
     styleUrls: ['./add-issue-modal.component.scss'],
-    imports: [ButtonComponent, ReactiveFormsModule, IssueTypeSelectComponent, IssuePrioritySelectComponent, AutofocusDirective, QuillEditorComponent, IssueReporterSelectComponent, IssueAssigneesSelectComponent, AsyncPipe]
+    imports: [ButtonComponent, ReactiveFormsModule, IssueTypeSelectComponent, IssuePrioritySelectComponent, AutofocusDirective, RichTextEditorComponent, IssueReporterSelectComponent, IssueAssigneesSelectComponent, AsyncPipe]
 })
 @UntilDestroy()
 export class AddIssueModalComponent implements OnInit, AfterViewInit {

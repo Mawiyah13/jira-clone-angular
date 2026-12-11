@@ -2,7 +2,7 @@ import { ProjectState, ProjectStore } from './project.store';
 import { Injectable } from '@angular/core';
 import { Query } from '@datorama/akita';
 import { IssueStatus, JIssue } from '@trungk18/interface/issue';
-import { map, delay } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root'
@@ -31,7 +31,6 @@ export class ProjectQuery extends Query<ProjectState> {
 
   issueById$(issueId: string){
     return this.issues$.pipe(
-      delay(500),
       map((issues) => issues.find(x => x.id === issueId))
     );
   }

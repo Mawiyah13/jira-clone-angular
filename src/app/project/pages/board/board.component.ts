@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { GoogleAnalyticsService } from '@trungk18/core/services/google-analytics.service';
 import { BoardDndComponent } from '../../components/board/board-dnd/board-dnd.component';
 import { BoardFilterComponent } from '../../components/board/board-filter/board-filter.component';
@@ -10,6 +10,7 @@ import { BreadcrumbsComponent } from '../../../jira-control/breadcrumbs/breadcru
     selector: 'board',
     templateUrl: './board.component.html',
     styleUrls: ['./board.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [BreadcrumbsComponent, ButtonComponent, NzIconDirective, BoardFilterComponent, BoardDndComponent]
 })
 export class BoardComponent {

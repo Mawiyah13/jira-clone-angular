@@ -6,14 +6,14 @@ import { ProjectService } from '@trungk18/project/state/project/project.service'
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
-import { QuillEditorComponent } from 'ngx-quill';
+import { RichTextEditorComponent } from '../../../../jira-control/rich-text-editor/rich-text-editor.component';
 
 @Component({
   selector: 'issue-description',
   templateUrl: './issue-description.component.html',
   styleUrls: ['./issue-description.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [QuillEditorComponent, ReactiveFormsModule, ButtonComponent, NzIconDirective]
+  imports: [RichTextEditorComponent, ReactiveFormsModule, ButtonComponent, NzIconDirective]
 })
 export class IssueDescriptionComponent implements OnChanges {
   @Input() issue: JIssue;
@@ -31,9 +31,9 @@ export class IssueDescriptionComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     const issueChange = changes.issue;
-    if (issueChange.currentValue !== issueChange.previousValue) {
+    if (issueChange && issueChange.currentValue !== issueChange.previousValue) {
       this.descriptionControl = new UntypedFormControl(this.issue.description);
-      this.sanitizedDisplayHtml = this._stripEmptyHeadings(this.issue.description || '');
+      this.sanitizedDisplayHtml = this._formatDisplayHtml(this.issue.description || '');
     }
   }
 
@@ -56,7 +56,7 @@ export class IssueDescriptionComponent implements OnChanges {
       ...this.issue,
       description: value
     });
-    this.sanitizedDisplayHtml = this._stripEmptyHeadings(value);
+    this.sanitizedDisplayHtml = this._formatDisplayHtml(value);
     this.setEditMode(false);
   }
 
@@ -65,7 +65,9 @@ export class IssueDescriptionComponent implements OnChanges {
     this.setEditMode(false);
   }
 
-  private _stripEmptyHeadings(html: string): string {
-    return html.replace(/<h[1-6][^>]*>\s*(?:<br\s*\/?>|&nbsp;|\s)*<\/h[1-6]>/gi, '<p><br></p>');
+  private _formatDisplayHtml(html: string): string {
+    return html
+      .replace(/<h[1-6][^>]*>\s*(?:<br\s*\/?>|&nbsp;|\s)*<\/h[1-6]>/gi, '<p><br></p>')
+      .replace(/<img(?![^>]*loading=)/gi, '<img loading="lazy" decoding="async"');
   }
 }

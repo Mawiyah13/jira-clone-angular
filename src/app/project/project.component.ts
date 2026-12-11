@@ -4,8 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { A11yModule } from '@angular/cdk/a11y';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter } from 'rxjs/operators';
-import { NzDrawerService } from 'ng-zorro-antd/drawer';
-import { NzModalService } from 'ng-zorro-antd/modal';
+import { ProjectOverlayService } from './services/project-overlay.service';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { LoginPayload } from '@trungk18/project/auth/loginPayload';
 import { SideBarLinks } from '@trungk18/project/config/sidebar';
@@ -18,8 +17,6 @@ import { SvgDefinitionsComponent } from '../jira-control/svg-definitions/svg-def
 import { SvgIconComponent } from '../jira-control/svg-icon/svg-icon.component';
 import { AvatarComponent } from '../jira-control/avatar/avatar.component';
 import { NavigationComponent } from './components/navigation/navigation/navigation.component';
-import { SearchDrawerComponent } from './components/search/search-drawer/search-drawer.component';
-import { AddIssueModalComponent } from './components/add-issue-modal/add-issue-modal.component';
 
 @Component({
   selector: 'app-project',
@@ -51,8 +48,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
     private _authService: AuthService,
     @Optional() public projectQuery?: ProjectQuery,
     @Optional() public authQuery?: AuthQuery,
-    @Optional() private _modalService?: NzModalService,
-    @Optional() private _drawerService?: NzDrawerService,
+    @Optional() private _overlay?: ProjectOverlayService,
     @Optional() private _router?: Router
   ) {
     this.expanded = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
@@ -128,26 +124,12 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   openSearchDrawer(): void {
     this.closeMobileDrawer(false);
-    this._drawerService?.create({
-      nzContent: SearchDrawerComponent,
-      nzTitle: null,
-      nzPlacement: 'left',
-      nzClosable: false,
-      nzWidth: typeof window !== 'undefined' && window.innerWidth < 640 ? '100%' : 500,
-      nzWrapClassName: 'j-mobile-fullscreen-drawer'
-    });
+    void this._overlay?.openSearchDrawer();
   }
 
   openCreateIssueModal(): void {
     this.closeMobileDrawer(false);
-    this._modalService?.create({
-      nzContent: AddIssueModalComponent,
-      nzClosable: false,
-      nzFooter: null,
-      nzWidth: 700,
-      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
-      nzClassName: 'j-mobile-sheet-modal'
-    });
+    void this._overlay?.openCreateIssueModal();
   }
 
   private _setBodyScrollLock(locked: boolean): void {

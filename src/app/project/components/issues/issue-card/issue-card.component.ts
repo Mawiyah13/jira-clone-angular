@@ -1,7 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Optional, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Optional, Output, SimpleChanges } from '@angular/core';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
 import { NzDropDownDirective, NzDropdownMenuComponent } from 'ng-zorro-antd/dropdown';
 import { NzMenuDirective, NzMenuItemComponent } from 'ng-zorro-antd/menu';
@@ -14,7 +13,7 @@ import { IssueUtil } from '@trungk18/project/utils/issue';
 import { ViewportService } from '@trungk18/core/services/viewport.service';
 import { AccessibilityService } from '@trungk18/core/services/accessibility.service';
 import { BottomSheetService } from '@trungk18/jira-control/bottom-sheet/bottom-sheet.service';
-import { IssueModalComponent } from '../issue-modal/issue-modal.component';
+import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
 import { SvgIconComponent } from '../../../../jira-control/svg-icon/svg-icon.component';
 import { AvatarComponent } from '../../../../jira-control/avatar/avatar.component';
 
@@ -22,6 +21,7 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
   selector: 'issue-card',
   templateUrl: './issue-card.component.html',
   styleUrls: ['./issue-card.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AvatarComponent,
     NzTooltipDirective,
@@ -59,9 +59,10 @@ export class IssueCardComponent implements OnChanges, OnInit {
   constructor(
     private _projectQuery: ProjectQuery,
     private _projectService: ProjectService,
-    private _modalService: NzModalService,
+    private _overlay: ProjectOverlayService,
     public viewport: ViewportService,
     private _bottomSheet: BottomSheetService,
+    private _cdr: ChangeDetectorRef,
     @Optional() private _a11y?: AccessibilityService
   ) {}
 
@@ -78,6 +79,7 @@ export class IssueCardComponent implements OnChanges, OnInit {
       this.assignees = (this.issue.userIds || [])
         .map((userId) => users.find((x) => x.id === userId))
         .filter((u): u is JUser => Boolean(u));
+      this._cdr.markForCheck();
     });
   }
 
@@ -137,17 +139,11 @@ export class IssueCardComponent implements OnChanges, OnInit {
   }
 
   openIssueModal(issueId: string): void {
-    this._modalService.create({
-      nzContent: IssueModalComponent,
-      nzWidth: 1040,
-      nzClosable: false,
-      nzFooter: null,
-      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
-      nzClassName: 'j-mobile-sheet-modal',
-      nzData: {
-        issue$: this._projectQuery.issueById$(issueId)
-      }
-    });
+    void this._overlay.openIssueModal(issueId);
+  }
+
+  preloadIssueModal(): void {
+    void this._overlay.preloadIssueModal();
   }
 
   onMoveButtonClick(event: Event): void {

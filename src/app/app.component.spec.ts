@@ -33,7 +33,7 @@ describe('AppComponent', () => {
   });
   it('should be able to set Loading', () => {
     expect(router.events.subscribe).toHaveBeenCalled();
-    expect(projectService.setLoading).toHaveBeenCalledWith(true);
+    expect(projectService.setLoading).toHaveBeenCalledWith(false);
   });
   it('should be able to make ng After View Init', () => {
     component.ngAfterViewInit();

@@ -1,62 +1,61 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Optional } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { AuthQuery } from '@trungk18/project/auth/auth.query';
-import { NzDrawerService } from 'ng-zorro-antd/drawer';
-import { SearchDrawerComponent } from '../../search/search-drawer/search-drawer.component';
-import { NzModalService } from 'ng-zorro-antd/modal';
-import { AddIssueModalComponent } from '../../add-issue-modal/add-issue-modal.component';
+import { ProjectOverlayService } from '@trungk18/project/services/project-overlay.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
 import { NzPopoverDirective } from 'ng-zorro-antd/popover';
 import { AvatarComponent } from '../../../../jira-control/avatar/avatar.component';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
-import { AsyncPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-navbar-left',
-    templateUrl: './navbar-left.component.html',
-    styleUrls: ['./navbar-left.component.scss'],
-    imports: [NzTooltipDirective, NzIconDirective, AvatarComponent, NzPopoverDirective, ButtonComponent, AsyncPipe]
+  selector: 'app-navbar-left',
+  templateUrl: './navbar-left.component.html',
+  styleUrls: ['./navbar-left.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NzTooltipDirective, NzIconDirective, AvatarComponent, NzPopoverDirective, ButtonComponent, AsyncPipe]
 })
 export class NavbarLeftComponent implements OnInit {
   items: NavItem[];
+
   constructor(
     public authQuery: AuthQuery,
-    private _drawerService: NzDrawerService,
-    private _modalService: NzModalService
+    @Optional() private _overlay?: ProjectOverlayService
   ) {}
 
   ngOnInit(): void {
     this.items = [
-      new NavItem('search', 'Search issues', this.openSearchDrawler.bind(this)),
-      new NavItem('plus', 'Create issue', this.openCreateIssueModal.bind(this))
+      new NavItem(
+        'search',
+        'Search issues',
+        this.openSearchDrawler.bind(this),
+        () => void this._overlay?.preloadSearchDrawer()
+      ),
+      new NavItem(
+        'plus',
+        'Create issue',
+        this.openCreateIssueModal.bind(this),
+        () => void this._overlay?.preloadCreateModal()
+      )
     ];
   }
 
-  openCreateIssueModal() {
-    this._modalService.create({
-      nzContent: AddIssueModalComponent,
-      nzClosable: false,
-      nzFooter: null,
-      nzWidth: 700,
-      nzWrapClassName: 'j-mobile-sheet-modal-wrap',
-      nzClassName: 'j-mobile-sheet-modal'
-    });
+  openCreateIssueModal(): void {
+    void this._overlay?.openCreateIssueModal();
   }
 
-  openSearchDrawler() {
-    this._drawerService.create({
-      nzContent: SearchDrawerComponent,
-      nzTitle: null,
-      nzPlacement: 'left',
-      nzClosable: false,
-      nzWidth: typeof window !== 'undefined' && window.innerWidth < 640 ? '100%' : 500,
-      nzWrapClassName: 'j-mobile-fullscreen-drawer'
-    });
+  openSearchDrawler(): void {
+    void this._overlay?.openSearchDrawer();
   }
 }
 
 class NavItem {
-  constructor(public icon: string, public tooltip: string, public handler: Handler) {}
+  constructor(
+    public icon: string,
+    public tooltip: string,
+    public handler: Handler,
+    public preload?: Handler
+  ) {}
 }
 
 type Handler = () => void;

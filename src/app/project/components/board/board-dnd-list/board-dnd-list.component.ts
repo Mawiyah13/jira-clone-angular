@@ -1,5 +1,5 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, EventEmitter, Input, OnInit, Optional, Output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output, ViewEncapsulation } from '@angular/core';
 import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
 import { FilterState } from '@trungk18/project/state/filter/filter.store';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
@@ -17,6 +17,7 @@ import { IssueCardComponent } from '../../issues/issue-card/issue-card.component
   templateUrl: './board-dnd-list.component.html',
   styleUrls: ['./board-dnd-list.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkDropList, IssueCardComponent, CdkDrag]
 })
 @UntilDestroy()
@@ -42,6 +43,7 @@ export class BoardDndListComponent implements OnInit {
   constructor(
     private _projectService: ProjectService,
     private _filterQuery: FilterQuery,
+    private _cdr: ChangeDetectorRef,
     @Optional() private _a11y?: AccessibilityService
   ) {}
 
@@ -50,6 +52,7 @@ export class BoardDndListComponent implements OnInit {
       .pipe(untilDestroyed(this))
       .subscribe(([issues, filter]) => {
         this.issues = this.filterIssues(issues, filter);
+        this._cdr.markForCheck();
       });
   }
 

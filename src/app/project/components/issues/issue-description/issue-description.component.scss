@@ -21,6 +21,12 @@
     }
   }
 
+  @media (hover: none) {
+    .icon-edit {
+      display: block;
+    }
+  }
+
   .ql-editor {
     padding: 0 !important;
     font-size: 15px;

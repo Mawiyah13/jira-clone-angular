@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, Optional, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnInit, Optional, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -25,6 +25,7 @@ interface IssueSnapshot {
   selector: 'board-dnd',
   templateUrl: './board-dnd.component.html',
   styleUrls: ['./board-dnd.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkDropListGroup, CdkScrollable, BoardDndListComponent, AsyncPipe]
 })
 export class BoardDndComponent implements OnInit {
@@ -74,6 +75,7 @@ export class BoardDndComponent implements OnInit {
     private _filterQuery: FilterQuery,
     private _projectService: ProjectService,
     private _el: ElementRef<HTMLElement>,
+    private _cdr: ChangeDetectorRef,
     @Optional() private _a11y?: AccessibilityService
   ) {}
 
@@ -102,6 +104,7 @@ export class BoardDndComponent implements OnInit {
           }
         });
         this.statusCounts = counts;
+        this._cdr.markForCheck();
       });
   }
 

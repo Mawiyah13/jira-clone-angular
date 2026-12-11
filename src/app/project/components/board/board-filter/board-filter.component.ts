@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { UntypedFormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
@@ -18,6 +18,7 @@ import { BottomSheetService } from '../../../../jira-control/bottom-sheet/bottom
   selector: 'board-filter',
   templateUrl: './board-filter.component.html',
   styleUrls: ['./board-filter.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     FormsModule,
@@ -43,7 +44,8 @@ export class BoardFilterComponent implements OnInit {
     public projectQuery: ProjectQuery,
     public filterQuery: FilterQuery,
     public filterService: FilterService,
-    private _bottomSheet: BottomSheetService
+    private _bottomSheet: BottomSheetService,
+    private _cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -57,10 +59,12 @@ export class BoardFilterComponent implements OnInit {
       this.userIds = filter.userIds;
       this.onlyMyIssue = filter.onlyMyIssue;
       this.ignoreResolved = filter.ignoreResolved;
+      this._cdr.markForCheck();
     });
 
     this.projectQuery.users$.pipe(untilDestroyed(this)).subscribe((users) => {
       this.users = users;
+      this._cdr.markForCheck();
     });
   }
 

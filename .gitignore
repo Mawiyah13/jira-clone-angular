@@ -48,3 +48,6 @@ Thumbs.db
 
 storybook-static
 documentation
+/test-results
+/playwright-report
+/.angular/

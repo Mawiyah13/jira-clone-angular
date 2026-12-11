@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from '@angular/core';
 import { JIssue } from '@trungk18/interface/issue';
 import { ProjectQuery } from '@trungk18/project/state/project/project.query';
 import { NzModalService } from 'ng-zorro-antd/modal';
@@ -20,6 +20,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
     selector: 'issue-detail',
     templateUrl: './issue-detail.component.html',
     styleUrls: ['./issue-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IssueTypeComponent, ButtonComponent, IssueTitleComponent, IssueDescriptionComponent, IssueCommentsComponent, IssueStatusComponent, IssueReporterComponent, IssueAssigneesComponent, IssuePriorityComponent, IssueLoaderComponent, AsyncPipe, DatePipe]
 })
 export class IssueDetailComponent{

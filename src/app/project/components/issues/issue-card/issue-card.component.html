@@ -8,6 +8,8 @@
     [attr.aria-label]="cardAriaLabel"
     aria-describedby="board-dnd-instructions"
     (click)="openIssueModal(issue.id)"
+    (mouseenter)="preloadIssueModal()"
+    (focus)="preloadIssueModal()"
     (keydown)="onCardKeydown($event)">
     <div class="flex items-start justify-between gap-1 pb-2">
       <p class="m-0 text-15 text-textDarkest leading-snug flex-1 min-w-0 break-words">

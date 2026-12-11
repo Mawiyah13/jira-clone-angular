@@ -47,6 +47,8 @@
               "src/assets",
               "src/data",
               "src/manifest.webmanifest",
+              "src/robots.txt",
+              "src/sw.js",
               {
                 "glob": "_redirects",
                 "input": "src",
@@ -54,13 +56,18 @@
               }
             ],
             "styles": [
-              "./node_modules/quill/dist/quill.core.css",
-              "./node_modules/quill/dist/quill.snow.css",
+              "node_modules/ng-zorro-antd/style/index.min.css",
+              "node_modules/ng-zorro-antd/tooltip/style/index.min.css",
+              "node_modules/ng-zorro-antd/spin/style/index.min.css",
+              "node_modules/ng-zorro-antd/modal/style/index.min.css",
+              "node_modules/ng-zorro-antd/dropdown/style/index.min.css",
+              "node_modules/ng-zorro-antd/select/style/index.min.css",
+              "node_modules/ng-zorro-antd/drawer/style/index.min.css",
+              "node_modules/ng-zorro-antd/notification/style/index.min.css",
+              "node_modules/ng-zorro-antd/popover/style/index.min.css",
               "src/styles.scss"
             ],
-            "scripts": [
-              "./node_modules/quill/dist/quill.js"
-            ]
+            "scripts": []
           },
           "configurations": {
             "production": {

@@ -1,8 +1,37 @@
 <div id="app-frame">
-    <nz-spin class="global-spinner"
-             [nzSpinning]="projectQuery.isLoading$ | async"
-             nzSize="large">
-        <router-outlet></router-outlet>
-    </nz-spin>
+  @if (projectQuery.isLoading$ | async) {
+    <div class="pre-bootstrapping-container" role="status" aria-label="Loading project">
+      <div class="ant-spin ant-spin-spinning ant-spin-lg pre-bootstrapping-spinner">
+        <span class="ant-spin-dot ant-spin-dot-spin">
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+        </span>
+      </div>
+    </div>
+  }
+  <router-outlet></router-outlet>
 </div>
-<j-snow></j-snow>
+
+@if (swUpdate && (swUpdate.updateReady$ | async)) {
+  <div
+    class="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-lg bg-textDarkest text-white px-4 py-3 shadow-lg"
+    role="status"
+    aria-live="polite">
+    <span class="text-sm font-medium">A new version is available.</span>
+    <button
+      type="button"
+      class="min-h-[36px] px-3 py-1 rounded bg-primary text-white text-sm font-semibold border-0 cursor-pointer"
+      (click)="swUpdate.applyUpdate()">
+      Reload
+    </button>
+    <button
+      type="button"
+      class="min-h-[36px] px-2 py-1 rounded bg-transparent text-white/80 hover:text-white text-sm border-0 cursor-pointer"
+      aria-label="Dismiss update notification"
+      (click)="swUpdate.dismissUpdate()">
+      Dismiss
+    </button>
+  </div>
+}
